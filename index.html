@@ -3,13 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Tarjetas NFC y mini atriles para recibir reseñas en Google Maps.">
-<title>NFSim Reseñas NFC</title>
+<meta name="description" content="NFSim: menú digital por mesa para locales. Pedidos a cocina, llamado de mesero y reseñas en Google.">
+<title>NFSim Menú Digital por Mesa</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Instrument+Sans:wght@400..600&display=swap">
 <style>
-/* Plan: papel frío claro + verde bosque profundo para la tarjeta; una sola pieza protagonista (la tarjeta girable).
-   Layout: asimétrico, texto a la izquierda, tarjeta a la derecha; alineación izquierda en todo el sitio. */
-/* Tema Linen Stone (21st.dev, @serafimcloud). Radio de 1rem en tarjetas. */
+/* Tema Linen Stone (fondo blanco a pedido). Tarjetas con radio 1rem. */
 :root{
   --paper:#ffffff;
   --surface:#f4efe4;
@@ -23,378 +21,395 @@
   --accent:#0E7C5F;
   --accent-dark:#0A6850;
   --star:#F2B01E;
-  color-scheme:light;
-}
-/* Fondo blanco en ambos modos, a pedido. Los tokens oscuros del tema quedan sin uso. */
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --paper:#ffffff;
-    color-scheme:light;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#ffffff;
+  --danger:#B42318;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
-  background:var(--paper);
-  color:var(--ink);
+  background:var(--paper);color:var(--ink);
   font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  font-size:17px;
-  line-height:1.6;
+  font-size:17px;line-height:1.6;
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
   -webkit-font-smoothing:antialiased;
 }
 .wrap{max-width:1080px;margin:0 auto}
-h1,h2,h3{
-  font-family:"Bricolage Grotesque",system-ui,sans-serif;
-  line-height:1.05;
-  letter-spacing:-.02em;
-  text-wrap:balance;
-  margin:0;
-  font-weight:700;
-}
-h1{font-size:clamp(40px,7vw,78px)}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0;font-weight:700}
+h1{font-size:clamp(40px,6.4vw,72px)}
 h2{font-size:clamp(30px,4.6vw,46px)}
+h3{font-size:clamp(22px,2.6vw,28px)}
 p{margin:0}
 ul{margin:0;padding:0;list-style:none}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button{font:inherit}
 [hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+section{padding-block:88px;scroll-margin-top:90px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--accent)}
+.lead{font-size:20px;color:var(--muted);max-width:46ch;margin-top:20px}
+.note{color:var(--muted);font-size:15px;margin-top:16px}
 
 /* Cabecera */
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px}
 .mark{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:24px;letter-spacing:-.03em}
 .mark i{font-style:normal;color:var(--accent)}
-.nav{display:flex;gap:22px;font-size:15px}
-.nav a{text-decoration:none;color:var(--muted)}
-.nav a:hover{color:var(--ink)}
 
-/* Secciones */
-section{padding-block:88px}
-.hero{display:grid;gap:56px;align-items:center;padding-block:40px 96px}
-.lead{font-size:20px;color:var(--muted);max-width:44ch;margin-top:22px}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+/* Botones */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
   padding:14px 24px;border-radius:999px;
-  font:inherit;font-weight:600;text-decoration:none;
-  border:1.5px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;
+  font:inherit;font-weight:600;text-decoration:none;cursor:pointer;
+  border:1.5px solid var(--ink);color:var(--ink);background:transparent;
+  transition:background .2s,color .2s;position:relative;isolation:isolate;overflow:hidden;
 }
 .btn:hover{background:var(--ink);color:var(--paper)}
 .btn.solid{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
-.btn.solid:hover{opacity:.9;color:var(--primary-fg)}
-
-/* Tarjeta NFC 3D giratoria */
-.stage{
-  position:relative;display:grid;place-items:center;height:340px;
-  perspective:1200px;touch-action:none;cursor:grab;user-select:none;
-  outline-offset:6px;
+.btn.solid:hover{opacity:.92;color:var(--primary-fg);background:var(--primary)}
+.btn.small{padding:9px 16px;font-size:15px}
+.btn.wide{width:100%}
+/* Destello giratorio en botones de acción principal */
+.shimmer{--btn-bg:var(--primary);--shimmer:var(--accent);background:transparent;border-color:transparent;color:var(--primary-fg)}
+.shimmer::before{
+  content:"";position:absolute;inset:-100%;z-index:-2;
+  background:conic-gradient(from 225deg,transparent 0deg,var(--shimmer) 90deg,transparent 90deg);
+  animation:spin-around 4s linear infinite;
 }
+.shimmer::after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:inherit;background:var(--btn-bg)}
+.shimmer:hover{color:var(--primary-fg);background:transparent}
+.shimmer:hover::after{filter:brightness(1.15)}
+@keyframes spin-around{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.shimmer::before{animation:none}}
+
+/* Barra flotante tipo "tubelight" */
+.tube{
+  position:fixed;z-index:50;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 30px -14px rgba(0,0,0,.35);
+}
+.tube a{
+  position:relative;z-index:1;display:flex;align-items:center;gap:8px;
+  padding:9px 12px;border-radius:999px;text-decoration:none;
+  color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap;transition:color .25s;
+}
+.tube a:hover,.tube a.on{color:var(--ink)}
+.tube svg{width:18px;height:18px;flex:none}
+.tube .label{display:none}
+.tube .lamp{
+  position:absolute;top:4px;bottom:4px;left:0;width:0;z-index:0;border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  transition:transform .45s cubic-bezier(.2,.9,.25,1.15),width .45s cubic-bezier(.2,.9,.25,1.15);
+}
+.tube .lamp::before{
+  content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--accent);
+}
+@media (min-width:768px){.tube .label{display:inline}.tube a{padding:9px 18px}}
+@media (min-width:1024px){.tube{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}}
+@media (prefers-reduced-motion:reduce){.tube .lamp{transition:none}}
+
+/* Hero */
+.hero{display:grid;gap:56px;align-items:center;padding-block:40px 96px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.proof{display:grid;gap:10px;margin-top:40px;font-size:16px;color:var(--muted)}
+.proof li{display:flex;align-items:center;gap:10px}
+.proof li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+
+/* Tarjeta 3D */
+.stage{position:relative;display:grid;place-items:center;height:340px;perspective:1200px;touch-action:none;cursor:grab;user-select:none;outline-offset:6px}
 .stage.grabbing{cursor:grabbing}
-.card{position:relative;width:min(340px,84vw);aspect-ratio:85.5/54;transform-style:preserve-3d;will-change:transform}
-.face{
-  position:absolute;inset:0;border-radius:16px;
-  backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  box-shadow:0 40px 60px -30px rgba(14,74,61,.55);
-}
-.front{
-  background:#fff;color:#202124;
-  padding:16px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  text-align:center;border:1px solid #E3E6E4;
-}
-.g-logo{width:44px;height:44px}
-.review-label{font-family:Arial,sans-serif;font-size:13px;color:#202124}
-.wordmark{font-family:Arial,sans-serif;font-weight:500;font-size:32px;letter-spacing:-.02em;line-height:1;color:#202124}
-.stars{color:#F4B400;font-size:18px;letter-spacing:3px;line-height:1}
-.nfc-ico{width:28px;height:28px;margin-top:4px}
-.brand-mark{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:38px;letter-spacing:-.03em;line-height:1;color:var(--card)}
-.brand-mark i{font-style:normal;color:var(--accent)}
-.front .top-row{display:flex;justify-content:space-between;align-items:flex-start}
-.front .brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:20px;letter-spacing:-.02em}
-.front .brand i{font-style:normal;color:var(--star)}
-.front .ask{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:24px;line-height:1.1}
-.front .sub{font-size:13px;opacity:.75;margin-top:4px}
-.back{
-  background:#fff;color:var(--card);transform:rotateY(180deg);
-  padding:20px;display:flex;align-items:center;gap:18px;
-  border:1px solid #DDE3DF;
-}
-.back .qr{width:112px;height:112px;flex:none}
-.back p{font-size:14px;line-height:1.45}
-.back strong{font-family:"Bricolage Grotesque",sans-serif;font-size:18px;display:block;margin-bottom:6px}
-.hint{font-size:14px;color:var(--muted);text-align:center;margin-top:10px}
-.stage:focus-visible{outline:2px solid var(--accent)}
+.card{position:relative;width:min(330px,80vw);aspect-ratio:85.5/54;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 60px -30px rgba(14,74,61,.55)}
+.front{background:#fff;color:#202124;border:1px solid #E3E6E4;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.front .brand-mark{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:36px;letter-spacing:-.03em;line-height:1;color:var(--card)}
+.front .brand-mark i{font-style:normal;color:var(--accent)}
+.front .ask{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:20px;line-height:1.1}
+.front .table{font-size:13px;color:var(--muted)}
+.front .stars{color:var(--star);font-size:16px;letter-spacing:3px;line-height:1}
+.nfc-ico{width:26px;height:26px}
+.back{background:var(--card);color:#EAF4EF;transform:rotateY(180deg);padding:18px;display:flex;align-items:center;gap:16px}
+.qr{width:112px;height:112px;flex:none;border-radius:10px;background:#fff;padding:4px}
+.back p{font-size:15px;line-height:1.4}
+.back strong{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;display:block;margin-bottom:6px}
+.hint{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:12px}
+.ghost{background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
 
-/* Conócenos: texto corrido, sin decoración */
-.about{display:grid;gap:22px;margin-top:40px;max-width:62ch}
-.about p{font-size:20px;line-height:1.55;color:var(--ink)}
-.about-points{display:grid;gap:16px;margin-top:4px}
-.about-points li{font-size:18px;line-height:1.5;padding-left:26px;position:relative;color:var(--ink)}
-.about-points li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;background:var(--accent)}
-.about-points strong{font-family:"Bricolage Grotesque",sans-serif;font-weight:700}
+/* Demo */
+.demo{display:grid;gap:32px;margin-top:48px;align-items:start}
+.phone{
+  background:var(--ink);border-radius:36px;padding:12px;max-width:360px;width:100%;margin-inline:auto;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.45);
+}
+.screen{background:var(--paper);border-radius:26px;min-height:560px;padding:18px;display:flex;flex-direction:column;gap:14px;color:var(--ink)}
+.screen header{display:flex;justify-content:space-between;align-items:center}
+.screen .table-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:20px}
+.screen .small{font-size:13px;color:var(--muted)}
+.dish{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.dish b{display:block;font-size:15px}
+.dish span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.qty output{min-width:18px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row .btn{padding:11px 12px;font-size:14px}
+.total{display:flex;justify-content:space-between;font-weight:700;font-variant-numeric:tabular-nums}
+.stars-pick{display:flex;gap:6px;justify-content:center}
+.stars-pick button{background:none;border:none;font-size:30px;color:#CFC8B8;cursor:pointer;line-height:1;padding:2px}
+.stars-pick button.on{color:var(--star)}
+.thanks{font-size:15px;color:var(--muted);text-align:center}
+.kitchen{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:560px}
+.kitchen h3{font-size:20px}
+.ticket{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.ticket header{display:flex;justify-content:space-between;align-items:center}
+.ticket .tag{font-weight:700;font-size:15px}
+.ticket ul{font-size:15px;display:grid;gap:4px}
+.ticket .alert{color:var(--danger);font-weight:700;font-size:14px}
+.empty{color:var(--muted);font-size:15px}
+.ticket .btn{justify-self:start;padding:8px 14px;font-size:14px}
 
-/* Cómo funciona: es una secuencia real, por eso lleva números */
-.steps{display:grid;margin-top:48px;border-top:1.5px solid var(--ink)}
-.step{display:grid;grid-template-columns:auto 1fr;gap:22px;padding-block:24px;border-bottom:1px solid var(--line);align-items:baseline}
-.step b{font-family:"Bricolage Grotesque",sans-serif;font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums;min-width:2ch}
+/* Pasos */
+.steps{display:grid;gap:0;margin-top:48px;border-top:1.5px solid var(--ink)}
+.step{display:grid;grid-template-columns:auto 1fr;gap:24px;padding-block:26px;border-bottom:1px solid var(--line);align-items:baseline}
+.step b{font-family:"Bricolage Grotesque",sans-serif;font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums;min-width:2.2ch}
 .step p{font-size:21px;font-weight:500;line-height:1.35}
 
+/* Conócenos */
+.about{display:grid;gap:36px}
+.about-points{display:grid;gap:16px}
+.about-points li{padding:20px 22px;border-radius:1rem;background:var(--surface);font-size:17px;line-height:1.5}
+.about-points strong{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:19px;margin-bottom:2px}
+
 /* Precios */
-.plans{display:grid;gap:18px;margin-top:48px}
-.plan{
-  border:1px solid var(--line);border-radius:1rem;padding:30px;
-  display:flex;flex-direction:column;gap:18px;background:var(--surface);
-}
-.plan.featured{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.plan h3{font-size:26px}
-.plan .desc{color:var(--muted);font-size:15px;margin-top:-10px}
-.plan.featured .desc{color:var(--ink-muted)}
-.plan ul{display:grid;gap:10px;font-size:16px}
-.plan li{padding-left:24px;position:relative}
-.plan li::before{content:"";position:absolute;left:0;top:.75em;width:10px;height:2px;background:currentColor}
-.price{font-family:"Bricolage Grotesque",sans-serif;font-size:44px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.price small{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
-.plan.featured .price small{color:var(--ink-muted)}
-.badge{align-self:flex-start;font-size:13px;font-weight:600;background:var(--star);color:var(--ink);padding:4px 12px;border-radius:999px}
-.plan .btn{margin-top:auto;width:100%}
-.plan.featured .btn{background:var(--paper);border-color:var(--paper);color:var(--ink)}
-.plan.featured .btn:hover{opacity:.9}
-.note{color:var(--muted);font-size:14px;margin-top:22px}
+.pricing{display:grid;gap:24px;margin-top:48px}
+.price-card{border:1px solid var(--line);border-radius:1.25rem;padding:32px;background:var(--surface);display:grid;gap:18px;align-content:start}
+.price-card .price{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(36px,4.4vw,50px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.price-card .price small{font-family:"Instrument Sans",sans-serif;font-size:16px;color:var(--muted);letter-spacing:0;font-weight:600}
+.price-card ul{display:grid;gap:10px;font-size:16px}
+.price-card li{padding-left:24px;position:relative}
+.price-card li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;background:var(--accent)}
+.calc{border:1px solid var(--ink);border-radius:1.25rem;padding:32px;display:grid;gap:18px;background:var(--paper)}
+.calc label{font-weight:600;font-size:17px}
+.calc input[type=range]{width:100%;accent-color:var(--accent)}
+.calc .totals{display:grid;gap:12px}
+.calc .totals div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.calc .totals strong{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(26px,3.4vw,36px);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.calc .totals span{color:var(--muted);font-size:15px}
 
-/* Mantención */
-.band{
-  background:var(--ink);color:var(--paper);border-radius:28px;
-  padding:clamp(28px,5vw,56px);display:grid;gap:36px;
-}
-.band h2{color:var(--paper)}
-.band .lead{color:var(--ink-muted);margin-top:14px}
-.band ul{display:grid;gap:12px;font-size:17px}
-.band li{padding-left:24px;position:relative}
-.band li::before{content:"";position:absolute;left:0;top:.75em;width:10px;height:2px;background:currentColor}
-.band .price{font-size:52px;margin-top:6px}
-.band .price small{color:var(--ink-muted)}
-.band .aside{font-size:14px;color:var(--ink-muted);margin-top:18px;max-width:46ch}
-
-/* Preguntas frecuentes */
+/* Preguntas */
 .faq{margin-top:40px;border-top:1.5px solid var(--ink)}
 details{border-bottom:1px solid var(--line);padding-block:22px}
-summary{
-  cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;
-  font-family:"Bricolage Grotesque",sans-serif;font-size:21px;font-weight:600;
-}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:"Bricolage Grotesque",sans-serif;font-size:21px;font-weight:600}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:28px;line-height:1;color:var(--accent);flex:none}
-details[open] summary::after{content:"\2013"}
-details p{margin-top:12px;color:var(--muted);max-width:60ch}
+summary::after{content:"+";font-size:28px;line-height:1;color:var(--accent);flex:none;font-family:"Instrument Sans",sans-serif}
+details[open] summary::after{content:"–"}
+details p{margin-top:12px;color:var(--muted);max-width:62ch}
 
-/* Contacto */
-.contact{display:grid;gap:28px;align-items:end}
-.contact .lead{margin-top:18px}
+/* Cierre */
+.closing{display:grid;gap:28px}
 .contact-data{font-size:16px;color:var(--muted);display:grid;gap:4px}
 .contact-data span{color:var(--ink);font-weight:600}
+footer{padding-block:44px 120px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px}
+.social{display:flex;gap:10px}
+.social span{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.social svg{width:20px;height:20px}
 
 /* Botón flotante de WhatsApp */
 .fab{
-  position:fixed;z-index:5;
-  right:max(16px,env(safe-area-inset-right,0px));
-  bottom:calc(16px + env(safe-area-inset-bottom,0px));
-  display:inline-flex;align-items:center;gap:10px;
-  background:var(--accent);color:#fff;text-decoration:none;font-weight:600;
-  padding:14px 22px;border-radius:999px;
-  box-shadow:0 16px 30px -14px rgba(14,124,95,.8);
+  position:fixed;z-index:5;right:max(16px,env(safe-area-inset-right,0px));
+  bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:15px;
+  padding:13px 20px;border-radius:999px;box-shadow:0 14px 28px -14px rgba(14,124,95,.8);
 }
 .fab:hover{background:var(--accent-dark)}
-.fab svg{width:20px;height:20px;flex:none}
+.fab svg{width:18px;height:18px;flex:none}
 
-footer{padding-block:40px 110px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
-.social-logos{display:flex;gap:12px}
-.social-logos span{width:44px;height:44px;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;color:var(--ink)}
-.social-logos svg{width:22px;height:22px}
-
-@media (min-width:820px){
-  .hero{grid-template-columns:1.05fr .95fr}
-  .plans{grid-template-columns:repeat(3,1fr);align-items:stretch}
-  .band{grid-template-columns:1.15fr .85fr;align-items:center}
-  .contact{grid-template-columns:1fr auto}
-  .stage{height:380px}
+@media (min-width:860px){
+  section{padding-block:104px}
+  .hero{grid-template-columns:1.02fr .98fr;gap:72px}
+  .stage{height:420px}
+  .demo{grid-template-columns:1fr 1fr}
+  .about{grid-template-columns:.9fr 1.1fr;align-items:start}
+  .pricing{grid-template-columns:minmax(0,560px);align-items:start}
+  .closing{grid-template-columns:1fr auto;align-items:end}
+  .fab{bottom:16px}
+}
+@media (min-width:1024px){
+  .fab{bottom:16px}
+}
+@media (max-width:1023px){
+  .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:520px){
-  .top{padding-block:16px}
-  .nav{gap:14px;font-size:14px}
-  .stage{height:340px}
-  .plan{padding:26px}
-  .band{padding:28px}
-  .strip ul{gap:10px 20px;font-size:15px}
-  .step{gap:18px}
+  .top .btn{padding:10px 16px;font-size:15px}
+  .stage{height:330px}
+  .price-card,.calc{padding:24px}
   h2{font-size:34px}
 }
-@media (prefers-reduced-motion:reduce){
-  .stage{cursor:default}
-}
 </style>
+</head>
 
 <body>
 <div class="wrap">
   <header class="top">
     <div class="mark">NF<i>Sim</i></div>
-    <nav class="nav" aria-label="Principal">
-      <a href="#conocenos">Conócenos</a>
-      <a href="#como">Cómo funciona</a>
-      <a href="#combos">Combos</a>
-      <a href="#faq">Preguntas</a>
-    </nav>
+    <a class="btn small solid" href="#demo">Probar la demo</a>
   </header>
 
-  <section class="hero" aria-labelledby="hero-title">
+  <section class="hero" aria-labelledby="hero-title" style="padding-top:24px">
     <div>
-      <h1 id="hero-title">Un toque y tu cliente opina en Google.</h1>
-      <p class="lead">Tu cliente acerca el celular a la tarjeta o escanea el QR, y deja su calificación sin instalar nada. Instalamos y configuramos todo en tu local.</p>
+      <p class="eyebrow">Menú digital por mesa, con suscripción mensual</p>
+      <h1 id="hero-title" style="margin-top:16px">Cada mesa pide desde su celular.</h1>
+      <p class="lead">Tus clientes piden, llaman al mesero y pagan la cuenta desde la misma mesa. La cocina ve cada pedido por número de mesa.</p>
       <div class="actions">
-        <a class="btn solid" href="#combos">Ver combos</a>
-        <a class="btn" data-msg="Hola, quiero información sobre las tarjetas NFC de NFSim." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <a class="btn solid" href="#demo">Probar la demo</a>
+        <a class="btn" data-msg="Hola, quiero información sobre el menú digital por mesa de NFSim." target="_blank" rel="noopener">Escribir por WhatsApp</a>
       </div>
+      <ul class="proof">
+        <li>Sin apps para el cliente</li>
+        <li>Pantalla de cocina por mesa</li>
+        <li>Reseña en Google al pedir la cuenta, si el cliente quiere</li>
+      </ul>
     </div>
 
     <div>
-      <div class="stage" id="stage" tabindex="0" role="img" aria-label="Tarjeta NFC de ejemplo. Arrástrala o usa las flechas para girarla.">
+      <div class="stage" id="stage" tabindex="0" role="img" aria-label="Tarjeta de mesa de ejemplo. Arrástrala en cualquier dirección o usa las flechas para girarla.">
         <div class="card" id="card">
           <div class="face front">
             <div class="brand-mark">NF<i>Sim</i></div>
-            <div class="review-label">Déjanos tu calificación</div>
-                        <div class="stars" aria-hidden="true">★★★★★</div>
+            <div class="ask">Mesa 7: pide desde tu celular</div>
+            <div class="table">Acerca tu celular o escanea el QR</div>
             <svg class="nfc-ico" viewBox="0 0 44 44" fill="none" stroke="#202124" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
               <path d="M14 14a12 12 0 0 1 0 16"/><path d="M20 10a18 18 0 0 1 0 24"/><path d="M26 6a24 24 0 0 1 0 32"/>
             </svg>
           </div>
           <div class="face back">
             <svg class="qr" id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"></svg>
-            <p><strong>¿Sin NFC?</strong>Escanea el QR con la cámara de tu celular.</p>
+            <p><strong>¿Sin NFC?</strong>Escanea el QR de la mesa con la cámara.</p>
           </div>
         </div>
       </div>
-      <p class="hint">Arrastra la tarjeta con el dedo o el mouse. <button class="btn" id="flip" type="button" style="padding:8px 16px;margin-left:6px;font-size:14px">Girar</button></p>
+      <div class="hint">
+        <span>Arrastra la tarjeta para girarla.</span>
+        <button class="ghost" id="flip" type="button">Girar la tarjeta</button>
+      </div>
     </div>
   </section>
 
-  <section id="conocenos" aria-labelledby="about-title">
-    <h2 id="about-title">Conócenos</h2>
-    <div class="about">
-      <p>NFSim nace para dar visibilidad a los negocios locales, en el momento en que sus clientes ya están dispuestos a opinar.</p>
-      <ul class="about-points">
-        <li><strong>Qué hacemos:</strong> conectamos a cada local con sus clientes para que dejen su reseña en Google con un solo toque.</li>
-        <li><strong>Cómo funciona:</strong> una tarjeta NFC o un atril con QR lleva al cliente directo a la calificación, sin apps ni pasos extra.</li>
-        <li><strong>Por qué importa:</strong> cuando las personas buscan entre varias opciones, un local con buenas reseñas tiene más chances de aparecer primero. Cada reseña suma a esa ventaja.</li>
-      </ul>
+  <section id="demo" aria-labelledby="demo-title">
+    <p class="eyebrow">Demo</p>
+    <h2 id="demo-title" style="margin-top:12px">Así lo vive tu cliente y tu cocina.</h2>
+    <p class="lead">Prueba el flujo: agrega platos, llama al mesero, pide la cuenta y mira cómo llega a la cocina.</p>
+
+    <div class="demo">
+      <div class="phone" aria-label="Vista del cliente en su celular">
+        <div class="screen" id="screen"></div>
+      </div>
+      <div class="kitchen" aria-live="polite">
+        <div>
+          <h3>Pantalla de cocina</h3>
+          <p class="small" style="color:var(--muted);font-size:14px;margin-top:4px">Pedidos y avisos por número de mesa.</p>
+        </div>
+        <div id="tickets" style="display:grid;gap:12px"></div>
+      </div>
     </div>
   </section>
 
   <section id="como" aria-labelledby="como-title">
-    <h2 id="como-title">Cómo funciona</h2>
+    <p class="eyebrow">Cómo funciona</p>
+    <h2 id="como-title" style="margin-top:12px">Tres pasos, desde la mesa.</h2>
     <div class="steps">
-      <div class="step"><b>1</b><p>Acercas el teléfono a la tarjeta o escaneas el QR.</p></div>
-      <div class="step"><b>2</b><p>Se abre la calificación en tu celular.</p></div>
-      <div class="step"><b>3</b><p>Ganas más estrellas y mejor visibilidad en tu zona.</p></div>
+      <div class="step"><b>01</b><p>El cliente toca la tarjeta de su mesa o escanea el QR.</p></div>
+      <div class="step"><b>02</b><p>Pide, llama al mesero o pide la cuenta desde el mismo menú.</p></div>
+      <div class="step"><b>03</b><p>La cocina recibe cada pedido por mesa. Al pagar, el cliente puede dejar su reseña en Google.</p></div>
     </div>
   </section>
 
-  <section id="combos" aria-labelledby="combos-title">
-    <h2 id="combos-title">Combos y precios</h2>
-    <p class="note" style="margin-top:14px">Precios en pesos chilenos (CLP). Al elegir un combo, tu pedido se envía por WhatsApp con el nombre de tu local.</p>
-    <div class="plans">
-      <article class="plan">
-        <h3>Combo Mostrador</h3>
-        <div class="price">$24.990 <small>CLP</small></div>
-        <ul>
-          <li>1 Tarjeta NFC con diseño "Déjanos tu calificación"</li>
-          <li>QR de respaldo</li>
-          <li>Configuración lista</li>
-        </ul>
-        <a class="btn" data-msg="Hola, quiero el Combo Mostrador ($24.990 CLP). Mi local se llama: " target="_blank" rel="noopener">Pedir por WhatsApp</a>
-      </article>
-
-      <article class="plan featured">
-        <span class="badge">El más elegido</span>
-        <h3>Combo Local</h3>
-        <div class="price">$49.990 <small>CLP</small></div>
-        <ul>
-          <li>1 Mini atril acrílico (10 x 15 cm), para el mostrador o la mesa</li>
-          <li>2 Tarjetas NFC</li>
-          <li>Configuración y revisión básica de tu ficha en Google Maps</li>
-        </ul>
-        <a class="btn" data-msg="Hola, quiero el Combo Local ($49.990 CLP). Mi local se llama: " target="_blank" rel="noopener">Pedir por WhatsApp</a>
-      </article>
-
-      <article class="plan">
-        <h3>Combo Cadena / Full</h3>
-        <div class="price">$89.990 <small>CLP</small></div>
-        <ul>
-          <li>2 Mini atriles acrílicos (10 x 15 cm)</li>
-          <li>5 Tarjetas NFC</li>
-          <li>Filtro de reseñas: 4 a 5 estrellas van a Google; 1 a 3 estrellas llegan a un contacto privado</li>
-        </ul>
-        <a class="btn" data-msg="Hola, quiero el Combo Cadena / Full ($89.990 CLP). Mi local se llama: " target="_blank" rel="noopener">Pedir por WhatsApp</a>
-      </article>
-    </div>
-  </section>
-
-  <section id="mantencion" aria-labelledby="mant-title">
-    <div class="band">
+  <section id="conocenos" aria-labelledby="about-title">
+    <div class="about">
       <div>
-        <h2 id="mant-title">Mantención mensual opcional</h2>
-        <p class="lead">Para cambiar lo que pasa después de cada toque, sin reimprimir nada.</p>
-        <div class="price" style="margin-top:28px">$9.990 <small>CLP al mes</small></div>
-        <p class="aside">Primer mes gratis. Sin mantención, la tarjeta sigue funcionando y apunta directo a Google.</p>
+        <p class="eyebrow">Conócenos</p>
+        <h2 id="about-title" style="margin-top:12px">Menos vueltas entre mesas y cocina.</h2>
+        <p class="lead">NFSim ayuda a los locales a atender cada mesa con orden, y a recibir reseñas de quienes ya quieren opinar.</p>
       </div>
-      <ul>
-        <li>Link dinámico: cambias el destino sin reimprimir la tarjeta.</li>
-        <li>Filtro de reputación con aviso de reclamos privados.</li>
-        <li>1 reposición anual por pérdida o daño.</li>
+      <ul class="about-points">
+        <li><strong>Qué hacemos</strong>Instalamos un menú digital en cada mesa, con su número, y una pantalla para la cocina.</li>
+        <li><strong>Cómo funciona</strong>El cliente pide, llama al mesero o pide la cuenta sin apps. Cada pedido llega con su mesa.</li>
+        <li><strong>Por qué importa</strong>Al pagar, el cliente puede dejar su reseña en Google, si quiere. Nunca la filtramos.</li>
       </ul>
     </div>
   </section>
 
+  <section id="precios" aria-labelledby="precios-title">
+    <p class="eyebrow">Precios</p>
+    <h2 id="precios-title" style="margin-top:12px">Instalación y mensualidad por local.</h2>
+    <div class="pricing">
+      <article class="price-card">
+        <h3>Plan por local</h3>
+        <div class="price">$10.000 <small>instalación por local, una vez</small></div>
+        <div class="price">$25.000 <small>por local al mes</small></div>
+        <ul>
+          <li>Tarjeta o QR por mesa</li>
+          <li>Menú digital con tu carta</li>
+          <li>Pantalla de cocina por número de mesa</li>
+          <li>Llamado de mesero y pedido de cuenta</li>
+          <li>Invitación a reseña en Google al pagar</li>
+        </ul>
+        <a class="btn solid wide shimmer" data-msg="Hola, quiero el plan por mesa de NFSim." target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      </article>
+
+      <p class="note">Precios en pesos chilenos (CLP). Un solo precio por local, sin importar la cantidad de mesas.</p>
+    </div>
+  </section>
+
   <section id="faq" aria-labelledby="faq-title">
-    <h2 id="faq-title">Preguntas frecuentes</h2>
+    <p class="eyebrow">Preguntas frecuentes</p>
+    <h2 id="faq-title" style="margin-top:12px">Lo que más nos preguntan.</h2>
     <div class="faq">
       <details open>
         <summary>¿Funciona con iPhone y Android?</summary>
-        <p>Sí. Los iPhone desde el modelo 7 y la mayoría de los Android con NFC leen la tarjeta al acercarla. Si tu cliente no tiene NFC, puede usar el QR de respaldo.</p>
+        <p>Sí. El cliente usa su navegador. Con NFC lo abre al acercar el celular; si no tiene NFC, escanea el QR de la mesa.</p>
       </details>
       <details>
-        <summary>¿Qué pasa si el celular no tiene NFC?</summary>
-        <p>El reverso de la tarjeta tiene un QR. Basta con escanearlo con la cámara del celular para abrir la calificación.</p>
+        <summary>¿Necesita internet el local?</summary>
+        <p>Sí, la red WiFi del local tiene que funcionar para que los pedidos lleguen a la cocina.</p>
       </details>
       <details>
-        <summary>¿Cómo pago?</summary>
-        <p>Por transferencia o con un link de pago. Confirmamos el combo por WhatsApp antes de preparar tu pedido.</p>
+        <summary>¿La reseña en Google es obligatoria?</summary>
+        <p>No. Al pedir la cuenta, el cliente puede dejar su reseña en Google o no hacerlo. No filtramos las calificaciones.</p>
       </details>
       <details>
         <summary>¿Qué datos necesitan de mi local?</summary>
-        <p>El nombre del local, su dirección, el enlace a su ficha de Google Maps y el logo, si lo tienen. Nos envías esos datos por WhatsApp y nosotros preparamos todo.</p>
+        <p>Tu carta con precios, el número de mesas, el nombre del local y el enlace a su ficha de Google Maps. Nos los envías por WhatsApp y preparamos todo.</p>
       </details>
     </div>
   </section>
 
   <section id="contacto" aria-labelledby="contact-title">
-    <div class="contact">
+    <div class="closing">
       <div>
-        <h2 id="contact-title">¿Listo para tu local?</h2>
-        <p class="lead">Escríbenos por WhatsApp y coordinamos la instalación presencial.</p>
+        <h2 id="contact-title">¿Listo para tus mesas?</h2>
+        <p class="lead">Escríbenos y coordinamos la instalación presencial.</p>
       </div>
-      <div class="contact-data">
-        <span>WhatsApp: +56 9 4942 3151</span>
-        <p>Atendemos todo Chile.</p>
+      <div style="display:grid;gap:18px;justify-items:start">
+        <a class="btn solid shimmer" data-msg="Hola, quiero instalar NFSim en mi local." target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <div class="contact-data">
+          <span>WhatsApp: +56 9 4942 3151</span>
+          <span>contacto@nfsim.cl</span>
+          <p>Atendemos todo Chile.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <footer>
-    <span>© NFSim · Chile · contacto@nfsim.cl</span>
-    <div class="social-logos" aria-label="Redes sociales y correo">
+    <span>© NFSim · Chile</span>
+    <div class="social" aria-label="Redes sociales y correo">
       <span title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span>
       <span title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.2V11H7v4h3v7h4v-7h3l.5-4H14V9c0-.6.4-1 1-1z"/></svg></span>
       <span title="Correo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
@@ -402,25 +417,34 @@ footer{padding-block:40px 110px;color:var(--muted);font-size:14px;border-top:1px
   </footer>
 </div>
 
+<nav class="tube" aria-label="Principal">
+  <span class="lamp" aria-hidden="true"></span>
+  <a href="#demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="label">Demo</span></a>
+  <a href="#como"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg><span class="label">Cómo funciona</span></a>
+  <a href="#precios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="label">Precios</span></a>
+  <a href="#faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span class="label">Preguntas</span></a>
+</nav>
+
 <a class="fab" data-msg="Hola, quiero información sobre NFSim para mi local." target="_blank" rel="noopener">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20z"/></svg>
   WhatsApp
 </a>
 
 <script>
-// Reemplaza el marcador por tu número (solo dígitos, con código de país, ej. 56912345678).
+// WhatsApp de NFSim.
 const WA_NUMBER = "56949423151";
+// Reseña en Google del local: reemplaza TU_PLACE_ID por el de la ficha del local.
+const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=TU_PLACE_ID";
 
 function waUrl(msg) {
   return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
 }
-document.querySelectorAll("[data-msg]").forEach(a => {
-  a.href = waUrl(a.dataset.msg);
-});
+document.querySelectorAll("[data-msg]").forEach(a => { a.href = waUrl(a.dataset.msg); });
 
-// QR real que apunta a https://nfsim.cl (versión 2, corrección M, 2 módulos de margen).
+const fmt = n => "$" + n.toLocaleString("es-CL");
+
+// QR de muestra apuntando a https://nfsim.cl (versión 2, corrección M).
 (function buildQR() {
-  const svg = document.getElementById("qr");
   const M = [
 "1111111011111110101111111","1000001000011111001000001","1011101001100010001011101",
 "1011101011100000101011101","1011101011101000001011101","1000001011001000001000001",
@@ -436,62 +460,47 @@ document.querySelectorAll("[data-msg]").forEach(a => {
   M.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === "1") out += `<rect x="${x + Q}" y="${y + Q}" width="1" height="1" fill="#0E4A3D"/>`;
   }));
+  const svg = document.getElementById("qr");
   svg.setAttribute("viewBox", `0 0 ${N} ${N}`);
   svg.innerHTML = out;
 })();
 
-// Tarjeta 3D: arrastrar en cualquier dirección con inercia, auto-giro suave y teclado.
+// Tarjeta 3D: arrastre en cualquier dirección con inercia, auto-giro suave, botón y teclado.
 (function cardPhysics() {
   const stage = document.getElementById("stage");
   const card = document.getElementById("card");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const START = { rx: -14, ry: -28 };
+  const START = { rx: -12, ry: -26 };
   let rx = START.rx, ry = START.ry, vx = 0, vy = 0;
   let drag = null, idleTimer = null;
   let autoSpin = !reduce;
-
-  function paint() {
-    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-  }
-  function tick() {
+  const paint = () => { card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; };
+  const tick = () => {
     if (!drag) {
-      if (Math.abs(vx) + Math.abs(vy) > 0.02) {
-        ry += vx; rx += vy;
-        vx *= 0.94; vy *= 0.94;
-      } else if (autoSpin) {
-        ry += 0.18;
-      }
+      if (Math.abs(vx) + Math.abs(vy) > 0.02) { ry += vx; rx += vy; vx *= 0.94; vy *= 0.94; }
+      else if (autoSpin) { ry += 0.18; }
     }
     paint();
     requestAnimationFrame(tick);
-  }
-
-  function pause() {
-    autoSpin = false;
-    clearTimeout(idleTimer);
-  }
-  function resumeLater() {
+  };
+  const pause = () => { autoSpin = false; clearTimeout(idleTimer); };
+  const resumeLater = () => {
     if (reduce) return;
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => { autoSpin = true; }, 3000);
-  }
-
+  };
   stage.addEventListener("pointerdown", e => {
     drag = { x: e.clientX, y: e.clientY };
-    vx = vy = 0;
-    pause();
+    vx = vy = 0; pause();
     stage.setPointerCapture(e.pointerId);
     stage.classList.add("grabbing");
   });
   stage.addEventListener("pointermove", e => {
     if (!drag) return;
-    const dx = e.clientX - drag.x;
-    const dy = e.clientY - drag.y;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag = { x: e.clientX, y: e.clientY };
-    ry += dx * 0.4;
-    rx -= dy * 0.4;
-    vx = dx * 0.4;
-    vy = -dy * 0.4;
+    ry += dx * 0.4; rx -= dy * 0.4;
+    vx = dx * 0.4; vy = -dy * 0.4;
   });
   const end = () => {
     if (!drag) return;
@@ -501,57 +510,160 @@ document.querySelectorAll("[data-msg]").forEach(a => {
   };
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
-
-  // Respaldo para navegadores o visores móviles sin Pointer Events.
-  if (!window.PointerEvent) {
-    stage.addEventListener("touchstart", e => {
-      const t = e.touches[0];
-      drag = { x: t.clientX, y: t.clientY };
-      vx = vy = 0;
-      pause();
-    }, { passive: true });
-    stage.addEventListener("touchmove", e => {
-      if (!drag) return;
-      e.preventDefault();
-      const t = e.touches[0];
-      const dx = t.clientX - drag.x;
-      const dy = t.clientY - drag.y;
-      drag = { x: t.clientX, y: t.clientY };
-      ry += dx * 0.4;
-      rx -= dy * 0.4;
-      vx = dx * 0.4;
-      vy = -dy * 0.4;
-    }, { passive: false });
-    stage.addEventListener("touchend", end);
-  }
-
-  stage.addEventListener("dblclick", () => {
-    rx = START.rx; ry = START.ry; vx = vy = 0;
-  });
-
-  // Botón Girar: gira media vuelta con la misma inercia que el arrastre.
-  document.getElementById("flip").addEventListener("click", () => {
-    pause();
-    vx = 10.8;
-    vy = 0;
-    resumeLater();
-  });
-
-  const keys = {
-    ArrowUp: [8, 0], ArrowDown: [-8, 0],
-    ArrowLeft: [0, -8], ArrowRight: [0, 8]
-  };
+  stage.addEventListener("dblclick", () => { rx = START.rx; ry = START.ry; vx = vy = 0; });
+  document.getElementById("flip").addEventListener("click", () => { pause(); vx = 10.8; vy = 0; resumeLater(); });
+  const keys = { ArrowUp: [8, 0], ArrowDown: [-8, 0], ArrowLeft: [0, -8], ArrowRight: [0, 8] };
   stage.addEventListener("keydown", e => {
     if (!keys[e.key]) return;
     e.preventDefault();
     pause();
-    rx += keys[e.key][0];
-    ry += keys[e.key][1];
+    rx += keys[e.key][0]; ry += keys[e.key][1];
     resumeLater();
   });
-
   paint();
   requestAnimationFrame(tick);
+})();
+
+// Demo: cliente (celular) y cocina. Estado en memoria.
+(function demo() {
+  const MENU = [
+    { id: "empanada", name: "Empanada de pino", price: 3500 },
+    { id: "churrasco", name: "Churrasco italiano", price: 8900 },
+    { id: "cafe", name: "Café americano", price: 2200 },
+    { id: "torta", name: "Torta de la casa", price: 3900 }
+  ];
+  const TABLE = "Mesa 7";
+  const cart = {};
+  let view = "menu";
+  let rating = 0;
+  let consumed = 0; // total de pedidos ya enviados a cocina en esta mesa
+  const tickets = [];
+  const screen = document.getElementById("screen");
+  const ticketsBox = document.getElementById("tickets");
+
+  const total = () => MENU.reduce((s, d) => s + (cart[d.id] || 0) * d.price, 0);
+  const count = () => Object.values(cart).reduce((s, n) => s + n, 0);
+
+  function renderScreen() {
+    screen.innerHTML = "";
+    const head = document.createElement("header");
+    head.innerHTML = `<div><div class="table-name">${TABLE}</div><div class="small">Carta digital</div></div><span class="small">NFSim</span>`;
+    screen.appendChild(head);
+
+    if (view === "menu") {
+      MENU.forEach(d => {
+        const row = document.createElement("div");
+        row.className = "dish";
+        row.innerHTML = `<div><b>${d.name}</b><span>${fmt(d.price)}</span></div>`;
+        const q = document.createElement("div");
+        q.className = "qty";
+        const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", "Quitar " + d.name);
+        const out = document.createElement("output"); out.textContent = cart[d.id] || 0;
+        const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", "Agregar " + d.name);
+        minus.onclick = () => { cart[d.id] = Math.max(0, (cart[d.id] || 0) - 1); renderScreen(); };
+        plus.onclick = () => { cart[d.id] = (cart[d.id] || 0) + 1; renderScreen(); };
+        q.append(minus, out, plus);
+        row.appendChild(q);
+        screen.appendChild(row);
+      });
+      const t = document.createElement("div");
+      t.className = "total";
+      t.innerHTML = `<span>Total</span><span>${fmt(total())}</span>`;
+      screen.appendChild(t);
+      const send = document.createElement("button");
+      send.type = "button"; send.className = "btn solid wide";
+      send.textContent = count() ? "Enviar pedido a cocina" : "Agrega platos para pedir";
+      send.disabled = !count();
+      send.onclick = () => {
+        const items = MENU.filter(d => cart[d.id]).map(d => ({ name: d.name, qty: cart[d.id] }));
+        consumed += total();
+        tickets.unshift({ table: TABLE, kind: "pedido", items, done: false, time: now() });
+        MENU.forEach(d => cart[d.id] = 0);
+        renderTickets();
+        renderScreen();
+      };
+      screen.appendChild(send);
+      const row2 = document.createElement("div");
+      row2.className = "row";
+      const waiter = document.createElement("button");
+      waiter.type = "button"; waiter.className = "btn"; waiter.textContent = "Llamar al mesero";
+      waiter.onclick = () => { tickets.unshift({ table: TABLE, kind: "mesero", items: [], done: false, time: now() }); renderTickets(); };
+      const bill = document.createElement("button");
+      bill.type = "button"; bill.className = "btn"; bill.textContent = "Pedir la cuenta";
+      bill.onclick = () => { view = "bill"; tickets.unshift({ table: TABLE, kind: "cuenta", items: [], done: false, time: now() }); renderTickets(); renderScreen(); };
+      row2.append(waiter, bill);
+      screen.appendChild(row2);
+    }
+
+    if (view === "bill") {
+      const box = document.createElement("div");
+      box.className = "dish";
+      box.innerHTML = `<div style="width:100%"><b>Cuenta</b><span>Total a pagar: ${fmt(consumed + total())}</span></div>`;
+      screen.appendChild(box);
+      const p = document.createElement("p");
+      p.className = "thanks";
+      p.textContent = "¿Cómo fue tu experiencia? Puedes dejar tu reseña en Google, si quieres.";
+      screen.appendChild(p);
+      const stars = document.createElement("div");
+      stars.className = "stars-pick";
+      stars.setAttribute("role", "radiogroup");
+      stars.setAttribute("aria-label", "Calificación");
+      for (let i = 1; i <= 5; i++) {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = "★"; b.setAttribute("aria-label", i + " estrellas");
+        if (i <= rating) b.classList.add("on");
+        b.onclick = () => { rating = i; renderScreen(); };
+        stars.appendChild(b);
+      }
+      screen.appendChild(stars);
+      const go = document.createElement("a");
+      go.className = "btn solid wide";
+      go.href = GOOGLE_REVIEW_URL;
+      go.target = "_blank"; go.rel = "noopener";
+      go.textContent = "Dejar reseña en Google";
+      screen.appendChild(go);
+      const skip = document.createElement("button");
+      skip.type = "button"; skip.className = "btn wide"; skip.textContent = "Ahora no";
+      skip.onclick = () => { view = "menu"; rating = 0; consumed = 0; MENU.forEach(d => cart[d.id] = 0); renderScreen(); };
+      screen.appendChild(skip);
+    }
+  }
+
+  const now = () => new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+
+  function renderTickets() {
+    ticketsBox.innerHTML = "";
+    if (!tickets.length) {
+      const e = document.createElement("p");
+      e.className = "empty";
+      e.textContent = "Aún no hay pedidos. Prueba enviar uno desde el celular.";
+      ticketsBox.appendChild(e);
+      return;
+    }
+    tickets.forEach(t => {
+      const card = document.createElement("article");
+      card.className = "ticket";
+      const label = t.kind === "pedido" ? "Pedido" : t.kind === "mesero" ? "Llama al mesero" : "Pide la cuenta";
+      const alertCls = t.kind === "pedido" ? "" : "alert";
+      card.innerHTML = `<header><span class="tag">${t.table}</span><span class="small" style="font-size:13px;color:var(--muted)">${t.time}</span></header><div class="${alertCls}">${label}</div>`;
+      if (t.items.length) {
+        const ul = document.createElement("ul");
+        t.items.forEach(i => { const li = document.createElement("li"); li.textContent = `${i.qty} × ${i.name}`; ul.appendChild(li); });
+        card.appendChild(ul);
+      }
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn";
+      b.textContent = t.done ? "Listo" : "Marcar como listo";
+      b.disabled = t.done;
+      b.onclick = () => { t.done = true; renderTickets(); };
+      card.appendChild(b);
+      if (t.done) card.style.opacity = ".55";
+      ticketsBox.appendChild(card);
+    });
+  }
+
+  renderScreen();
+  renderTickets();
 })();
 </script>
 </body>
