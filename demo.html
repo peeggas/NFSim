@@ -497,7 +497,20 @@ const fmt = n => "$" + n.toLocaleString("es-CL");
 
   const now = () => new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
 
+  // Destello de la pantalla de cocina cuando llega un pedido o aviso.
+  const kitchenEl = document.querySelector(".kitchen");
+  let lastCount = 0;
+  function flashKitchen() {
+    if (!kitchenEl || !kitchenEl.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    kitchenEl.animate(
+      [{ backgroundColor: getComputedStyle(kitchenEl).backgroundColor }, { backgroundColor: "#fff" }],
+      { duration: 2000, iterations: 2, direction: "alternate" }
+    );
+  }
+
   function renderTickets() {
+    if (tickets.length > lastCount) flashKitchen();
+    lastCount = tickets.length;
     ticketsBox.innerHTML = "";
     if (!tickets.length) {
       const e = document.createElement("p");
