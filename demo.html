@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Demo NFSim: menú por mesa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Instrument+Sans:wght@400..600&display=swap">
+<style>
+/* Tema Linen Stone (fondo blanco a pedido). Tarjetas con radio 1rem. */
+:root{
+  --paper:#ffffff;
+  --surface:#f4efe4;
+  --ink:#1e1e1e;
+  --ink-muted:#cfc8b8;
+  --muted:#5e5a52;
+  --line:#d2cbbb;
+  --primary:#2e2e2e;
+  --primary-fg:#e6e4d7;
+  --card:#0E4A3D;
+  --accent:#0E7C5F;
+  --accent-dark:#0A6850;
+  --star:#F2B01E;
+  --danger:#B42318;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0;font-weight:700}
+h1{font-size:clamp(40px,6.4vw,72px)}
+h2{font-size:clamp(30px,4.6vw,46px)}
+h3{font-size:clamp(22px,2.6vw,28px)}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+a{color:inherit}
+button{font:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+section{padding-block:88px;scroll-margin-top:90px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--accent)}
+.lead{font-size:20px;color:var(--muted);max-width:46ch;margin-top:20px}
+.note{color:var(--muted);font-size:15px;margin-top:16px}
+
+/* Cabecera */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px}
+.mark{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:24px;letter-spacing:-.03em}
+.mark i{font-style:normal;color:var(--accent)}
+
+/* Botones */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 24px;border-radius:999px;
+  font:inherit;font-weight:600;text-decoration:none;cursor:pointer;
+  border:1.5px solid var(--ink);color:var(--ink);background:transparent;
+  transition:background .2s,color .2s;position:relative;isolation:isolate;overflow:hidden;
+}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.btn.solid:hover{opacity:.92;color:var(--primary-fg);background:var(--primary)}
+.btn.small{padding:9px 16px;font-size:15px}
+.btn.wide{width:100%}
+/* Destello giratorio en botones de acción principal */
+.shimmer{--btn-bg:var(--primary);--shimmer:var(--accent);background:transparent;border-color:transparent;color:var(--primary-fg)}
+.shimmer::before{
+  content:"";position:absolute;inset:-100%;z-index:-2;
+  background:conic-gradient(from 225deg,transparent 0deg,var(--shimmer) 90deg,transparent 90deg);
+  animation:spin-around 4s linear infinite;
+}
+.shimmer::after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:inherit;background:var(--btn-bg)}
+.shimmer:hover{color:var(--primary-fg);background:transparent}
+.shimmer:hover::after{filter:brightness(1.15)}
+@keyframes spin-around{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.shimmer::before{animation:none}}
+
+/* Barra flotante tipo "tubelight" */
+.tube{
+  position:fixed;z-index:50;left:50%;transform:translateX(-50%);
+  bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  border:1px solid var(--line);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 12px 30px -14px rgba(0,0,0,.35);
+}
+.tube a{
+  position:relative;z-index:1;display:flex;align-items:center;gap:8px;
+  padding:9px 12px;border-radius:999px;text-decoration:none;
+  color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap;transition:color .25s;
+}
+.tube a:hover,.tube a.on{color:var(--ink)}
+.tube svg{width:18px;height:18px;flex:none}
+.tube .label{display:none}
+.tube .lamp{
+  position:absolute;top:4px;bottom:4px;left:0;width:0;z-index:0;border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
+  transition:transform .45s cubic-bezier(.2,.9,.25,1.15),width .45s cubic-bezier(.2,.9,.25,1.15);
+}
+.tube .lamp::before{
+  content:"";position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--accent);
+}
+@media (min-width:768px){.tube .label{display:inline}.tube a{padding:9px 18px}}
+@media (min-width:1024px){.tube{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}}
+@media (prefers-reduced-motion:reduce){.tube .lamp{transition:none}}
+
+/* Hero */
+.hero{display:grid;gap:56px;align-items:center;padding-block:40px 96px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.proof{display:grid;gap:10px;margin-top:40px;font-size:16px;color:var(--muted)}
+.proof li{display:flex;align-items:center;gap:10px}
+.proof li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+
+/* Tarjeta 3D */
+.stage{position:relative;display:grid;place-items:center;height:340px;perspective:1200px;touch-action:none;cursor:grab;user-select:none;outline-offset:6px}
+.stage.grabbing{cursor:grabbing}
+.card{position:relative;width:min(330px,80vw);aspect-ratio:85.5/54;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 60px -30px rgba(14,74,61,.55)}
+.front{background:#fff;color:#202124;border:1px solid #E3E6E4;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.front .brand-mark{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:36px;letter-spacing:-.03em;line-height:1;color:var(--card)}
+.front .brand-mark i{font-style:normal;color:var(--accent)}
+.front .ask{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:20px;line-height:1.1}
+.front .table{font-size:13px;color:var(--muted)}
+.front .stars{color:var(--star);font-size:16px;letter-spacing:3px;line-height:1}
+.nfc-ico{width:26px;height:26px}
+.back{background:var(--card);color:#EAF4EF;transform:rotateY(180deg);padding:18px;display:flex;align-items:center;gap:16px}
+.qr{width:112px;height:112px;flex:none;border-radius:10px;background:#fff;padding:4px}
+.back p{font-size:15px;line-height:1.4}
+.back strong{font-family:"Bricolage Grotesque",sans-serif;font-size:20px;display:block;margin-bottom:6px}
+.hint{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;font-size:15px;color:var(--muted);margin-top:12px}
+.ghost{background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* Demo */
+.demo{display:grid;gap:32px;margin-top:48px;align-items:start}
+.phone{
+  background:var(--ink);border-radius:36px;padding:12px;max-width:360px;width:100%;margin-inline:auto;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.45);
+}
+.screen{background:var(--paper);border-radius:26px;min-height:560px;padding:18px;display:flex;flex-direction:column;gap:14px;color:var(--ink)}
+.screen header{display:flex;justify-content:space-between;align-items:center}
+.screen .table-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:20px}
+.screen .small{font-size:13px;color:var(--muted)}
+.dish{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:1rem;background:var(--surface)}
+.dish b{display:block;font-size:15px}
+.dish span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:18px;line-height:1;cursor:pointer}
+.qty output{min-width:18px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row .btn{padding:11px 12px;font-size:14px}
+.total{display:flex;justify-content:space-between;font-weight:700;font-variant-numeric:tabular-nums}
+.stars-pick{display:flex;gap:6px;justify-content:center}
+.stars-pick button{background:none;border:none;font-size:30px;color:#CFC8B8;cursor:pointer;line-height:1;padding:2px}
+.stars-pick button.on{color:var(--star)}
+.thanks{font-size:15px;color:var(--muted);text-align:center}
+.kitchen{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:560px}
+.kitchen h3{font-size:20px}
+.ticket{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.ticket header{display:flex;justify-content:space-between;align-items:center}
+.ticket .tag{font-weight:700;font-size:15px}
+.ticket ul{font-size:15px;display:grid;gap:4px}
+.ticket .alert{color:var(--danger);font-weight:700;font-size:14px}
+.empty{color:var(--muted);font-size:15px}
+.ticket .btn{justify-self:start;padding:8px 14px;font-size:14px}
+
+/* Pasos */
+.steps{display:grid;gap:0;margin-top:48px;border-top:1.5px solid var(--ink)}
+.step{display:grid;grid-template-columns:auto 1fr;gap:24px;padding-block:26px;border-bottom:1px solid var(--line);align-items:baseline}
+.step b{font-family:"Bricolage Grotesque",sans-serif;font-size:16px;color:var(--accent);font-variant-numeric:tabular-nums;min-width:2.2ch}
+.step p{font-size:21px;font-weight:500;line-height:1.35}
+
+/* Conócenos */
+.about{display:grid;gap:36px}
+.about-points{display:grid;gap:16px}
+.about-points li{padding:20px 22px;border-radius:1rem;background:var(--surface);font-size:17px;line-height:1.5}
+.about-points strong{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:19px;margin-bottom:2px}
+
+/* Precios */
+.pricing{display:grid;gap:24px;margin-top:48px}
+.price-card{border:1px solid var(--line);border-radius:1.25rem;padding:32px;background:var(--surface);display:grid;gap:18px;align-content:start}
+.price-card .price{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(36px,4.4vw,50px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.price-card .price small{font-family:"Instrument Sans",sans-serif;font-size:16px;color:var(--muted);letter-spacing:0;font-weight:600}
+.price-card ul{display:grid;gap:10px;font-size:16px}
+.price-card li{padding-left:24px;position:relative}
+.price-card li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;background:var(--accent)}
+.plan-tag{font-size:14px;font-weight:600;color:var(--accent)}
+.plan-for{color:var(--muted);font-size:16px;margin-top:-6px}
+.monthly{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.price-card.featured{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.price-card.featured .plan-for,.price-card.featured .price small,.price-card.featured .note{color:var(--primary-fg);opacity:.75}
+.price-card.featured .plan-tag{color:var(--primary-fg)}
+.price-card.featured li::before{background:var(--primary-fg)}
+.price-card.featured .btn.solid{background:var(--primary-fg);border-color:var(--primary-fg);color:var(--primary)}
+.price-card.featured .shimmer{--btn-bg:var(--primary-fg)}
+.price-card.featured .shimmer:hover{color:var(--primary)}
+.price-card .btn{margin-top:auto}
+.price-card:not(.featured) .shimmer{--btn-bg:var(--surface);color:var(--ink)}
+.price-card:not(.featured) .shimmer:hover{color:var(--ink)}
+/* Carrusel 360 de planes: anillo 3D que gira solo, con arrastre, flechas y puntos */
+.carousel{--cw:min(360px,calc(100vw - 150px));margin-top:40px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px}
+.ring>.price-card{padding:24px;gap:12px;border-radius:1rem}
+.ring>.price-card h3{font-size:24px}
+.ring>.price-card .price{font-size:34px}
+.ring>.price-card .plan-for{font-size:15px;margin-top:-4px}
+.ring>.price-card .monthly{font-size:15px}
+.ring>.price-card ul{gap:6px;font-size:15px}
+.ring>.price-card .note{font-size:14px}
+.stage3d{min-width:0;position:relative;perspective:2200px;overflow:hidden;touch-action:pan-y;cursor:grab;height:640px;outline-offset:6px}
+.stage3d.grabbing{cursor:grabbing}
+.ring{position:absolute;left:50%;top:0;width:0;height:100%;transform-style:preserve-3d;will-change:transform}
+.ring>.price-card{position:absolute;top:0;left:0;width:var(--cw);margin-left:calc(var(--cw) / -2);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:opacity .3s}
+.car-btn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.car-btn:hover{border-color:var(--accent);color:var(--accent)}
+.dots{display:flex;gap:8px;align-items:center;grid-column:1 / -1;justify-self:center;margin-top:20px}
+.dots button{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .3s,background .3s}
+.dots button[aria-current="true"]{width:26px;background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.ring{transition:none}}
+
+/* Botón con degradado animado (port del componente gradient-button a CSS puro) */
+@property --pos-x{syntax:'<percentage>';initial-value:11.14%;inherits:false}
+@property --pos-y{syntax:'<percentage>';initial-value:140%;inherits:false}
+@property --spread-x{syntax:'<percentage>';initial-value:150%;inherits:false}
+@property --spread-y{syntax:'<percentage>';initial-value:180.06%;inherits:false}
+@property --color-1{syntax:'<color>';initial-value:#000;inherits:false}
+@property --color-2{syntax:'<color>';initial-value:#08012c;inherits:false}
+@property --color-3{syntax:'<color>';initial-value:#4e1e40;inherits:false}
+@property --color-4{syntax:'<color>';initial-value:#70464e;inherits:false}
+@property --color-5{syntax:'<color>';initial-value:#88394c;inherits:false}
+@property --border-angle{syntax:'<angle>';initial-value:20deg;inherits:true}
+@property --border-color-1{syntax:'<color>';initial-value:hsla(340,75%,60%,0.2);inherits:true}
+@property --border-color-2{syntax:'<color>';initial-value:hsla(340,75%,40%,0.75);inherits:true}
+@property --stop-1{syntax:'<percentage>';initial-value:37.35%;inherits:false}
+@property --stop-2{syntax:'<percentage>';initial-value:61.36%;inherits:false}
+@property --stop-3{syntax:'<percentage>';initial-value:78.42%;inherits:false}
+@property --stop-4{syntax:'<percentage>';initial-value:89.52%;inherits:false}
+@property --stop-5{syntax:'<percentage>';initial-value:100%;inherits:false}
+.gbtn{
+  position:relative;isolation:isolate;cursor:pointer;appearance:none;
+  border:0;border-radius:11px;min-width:132px;padding:16px 36px;
+  color:#fff;font-weight:700;font-size:16px;line-height:19px;
+  background:radial-gradient(var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),var(--color-1) var(--stop-1),var(--color-2) var(--stop-2),var(--color-3) var(--stop-3),var(--color-4) var(--stop-4),var(--color-5) var(--stop-5));
+  transition:--pos-x .5s,--pos-y .5s,--spread-x .5s,--spread-y .5s,--color-1 .5s,--color-2 .5s,--color-3 .5s,--color-4 .5s,--color-5 .5s,--border-angle .5s,--border-color-1 .5s,--border-color-2 .5s,--stop-1 .5s,--stop-2 .5s,--stop-3 .5s,--stop-4 .5s,--stop-5 .5s;
+}
+.gbtn::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(var(--border-angle),var(--border-color-1),var(--border-color-2));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+}
+.gbtn:hover{
+  --pos-x:0%;--pos-y:91.51%;--spread-x:120.24%;--spread-y:103.18%;
+  --color-1:#c96287;--color-2:#c66c64;--color-3:#cc7d23;--color-4:#37140a;--color-5:#000;
+  --border-angle:190deg;--border-color-1:hsla(340,78%,90%,0.1);--border-color-2:hsla(340,75%,90%,0.6);
+  --stop-1:0%;--stop-2:8.8%;--stop-3:21.44%;--stop-4:71.34%;--stop-5:85.76%;
+  background:radial-gradient(var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),var(--color-1) var(--stop-1),var(--color-2) var(--stop-2),var(--color-3) var(--stop-3),var(--color-4) var(--stop-4),var(--color-5) var(--stop-5));
+  color:#fff;
+}
+/* Variante clara para botones sobre fondo oscuro */
+.gbtn.light{
+  color:#1e1e1e;
+  --color-1:#ffffff;--color-2:#f4efe4;--color-3:#d8d2c4;--color-4:#9fd8c2;--color-5:#e6f4ee;
+  --border-color-1:hsla(0,0%,100%,0.6);--border-color-2:hsla(160,30%,40%,0.35);
+}
+.gbtn.light:hover{
+  color:#1e1e1e;
+  --pos-x:0%;--pos-y:91.51%;--spread-x:120.24%;--spread-y:103.18%;
+  --color-1:#e6f4ee;--color-2:#9fd8c2;--color-3:#3fa987;--color-4:#ffffff;--color-5:#f4efe4;
+  --border-angle:190deg;--border-color-1:hsla(0,0%,100%,0.8);--border-color-2:hsla(160,30%,40%,0.5);
+  --stop-1:0%;--stop-2:8.8%;--stop-3:21.44%;--stop-4:71.34%;--stop-5:85.76%;
+  background:radial-gradient(var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),var(--color-1) var(--stop-1),var(--color-2) var(--stop-2),var(--color-3) var(--stop-3),var(--color-4) var(--stop-4),var(--color-5) var(--stop-5));
+}
+@media (prefers-reduced-motion:reduce){.gbtn{transition:none}}
+.calc{border:1px solid var(--ink);border-radius:1.25rem;padding:32px;display:grid;gap:18px;background:var(--paper)}
+.calc label{font-weight:600;font-size:17px}
+.calc input[type=range]{width:100%;accent-color:var(--accent)}
+.calc .totals{display:grid;gap:12px}
+.calc .totals div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.calc .totals strong{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(26px,3.4vw,36px);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.calc .totals span{color:var(--muted);font-size:15px}
+
+/* Preguntas */
+.faq{margin-top:40px;border-top:1.5px solid var(--ink)}
+details{border-bottom:1px solid var(--line);padding-block:22px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:"Bricolage Grotesque",sans-serif;font-size:21px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:28px;line-height:1;color:var(--accent);flex:none;font-family:"Instrument Sans",sans-serif}
+details[open] summary::after{content:"–"}
+details p{margin-top:12px;color:var(--muted);max-width:62ch}
+
+/* Cierre */
+.closing{display:grid;gap:28px}
+.contact-data{font-size:16px;color:var(--muted);display:grid;gap:4px}
+.contact-data span{color:var(--ink);font-weight:600}
+footer{padding-block:44px 120px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px}
+.social{display:flex;gap:10px}
+.social span{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.social svg{width:20px;height:20px}
+
+/* Botón flotante de WhatsApp */
+.fab{
+  position:fixed;z-index:5;right:max(16px,env(safe-area-inset-right,0px));
+  bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--accent);color:#fff;text-decoration:none;font-weight:600;font-size:15px;
+  padding:13px 20px;border-radius:999px;box-shadow:0 14px 28px -14px rgba(14,124,95,.8);
+}
+.fab:hover{background:var(--accent-dark)}
+.fab svg{width:18px;height:18px;flex:none}
+
+@media (min-width:860px){
+  section{padding-block:104px}
+  .hero{grid-template-columns:1.02fr .98fr;gap:72px}
+  .stage{height:420px}
+  .demo{grid-template-columns:1fr 1fr}
+  .about{grid-template-columns:.9fr 1.1fr;align-items:start}
+  .pricing{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .closing{grid-template-columns:1fr auto;align-items:end}
+  .fab{bottom:16px}
+}
+@media (min-width:1024px){
+  .fab{bottom:16px}
+}
+@media (max-width:1023px){
+  .fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:520px){
+  .top .btn{padding:10px 16px;font-size:15px}
+  .stage{height:330px}
+  .price-card,.calc{padding:24px}
+  h2{font-size:34px}
+}
+
+/* Página de la demo */
+.demo-page{padding-block:24px 80px}
+.demo-page main{padding-top:24px}
+.demo-page .lead{margin-bottom:8px}
+.demo-page .mark{text-decoration:none;color:var(--ink)}
+.panel{border:1px solid var(--line);border-radius:1.25rem;padding:20px 22px;margin-top:20px;background:var(--paper)}
+.panel>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(22px,3vw,28px);font-weight:700;letter-spacing:-.02em}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::after{content:"+";font-size:30px;line-height:1;color:var(--accent);font-family:"Instrument Sans",sans-serif}
+.panel[open]>summary::after{content:"–"}
+.panel>summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.panel>.phone{margin-top:18px}
+.panel>.kitchen{margin-top:18px;min-height:0;border:0;background:transparent;padding:0}
+.demo-page #tickets{display:grid;gap:12px}
+@media (min-width:860px){.panel>.phone{max-width:380px}}
+</style>
+</head>
+<body class="demo-page">
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="index.html">NF<i>Sim</i></a>
+    <a class="btn small" href="index.html">Volver a la landing</a>
+  </header>
+  <main>
+    <p class="eyebrow">Demo</p>
+    <h1 style="margin-top:12px;font-size:clamp(34px,5vw,56px)">Así lo vive tu cliente y tu cocina.</h1>
+    <p class="lead">Abre o cierra cada vista. Agrega platos, llama al mesero, pide la cuenta y mira cómo llega a la cocina.</p>
+
+    <details class="panel" open>
+      <summary>Vista del cliente</summary>
+      <div class="phone" aria-label="Vista del cliente en su celular">
+        <div class="screen" id="screen"></div>
+      </div>
+    </details>
+
+    <details class="panel" open>
+      <summary>Pantalla de cocina</summary>
+      <div class="kitchen" aria-live="polite">
+        <p class="small" style="color:var(--muted);font-size:14px">Pedidos y avisos por número de mesa.</p>
+        <div id="tickets"></div>
+      </div>
+    </details>
+  </main>
+</div>
+<script>
+// Reseña en Google del local: reemplaza TU_PLACE_ID por el de la ficha del local.
+const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=TU_PLACE_ID";
+const fmt = n => "$" + n.toLocaleString("es-CL");
+
+// Demo: cliente (celular) y cocina. Estado en memoria.
+(function demo() {
+  const MENU = [
+    { id: "empanada", name: "Empanada de pino", price: 3500 },
+    { id: "churrasco", name: "Churrasco italiano", price: 8900 },
+    { id: "cafe", name: "Café americano", price: 2200 },
+    { id: "torta", name: "Torta de la casa", price: 3900 }
+  ];
+  const TABLE = "Mesa 7";
+  const cart = {};
+  let view = "menu";
+  let rating = 0;
+  let consumed = 0; // total de pedidos ya enviados a cocina en esta mesa
+  const tickets = [];
+  const screen = document.getElementById("screen");
+  const ticketsBox = document.getElementById("tickets");
+
+  const total = () => MENU.reduce((s, d) => s + (cart[d.id] || 0) * d.price, 0);
+  const count = () => Object.values(cart).reduce((s, n) => s + n, 0);
+
+  function renderScreen() {
+    screen.innerHTML = "";
+    const head = document.createElement("header");
+    head.innerHTML = `<div><div class="table-name">${TABLE}</div><div class="small">Carta digital</div></div><span class="small">NFSim</span>`;
+    screen.appendChild(head);
+
+    if (view === "menu") {
+      MENU.forEach(d => {
+        const row = document.createElement("div");
+        row.className = "dish";
+        row.innerHTML = `<div><b>${d.name}</b><span>${fmt(d.price)}</span></div>`;
+        const q = document.createElement("div");
+        q.className = "qty";
+        const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", "Quitar " + d.name);
+        const out = document.createElement("output"); out.textContent = cart[d.id] || 0;
+        const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", "Agregar " + d.name);
+        minus.onclick = () => { cart[d.id] = Math.max(0, (cart[d.id] || 0) - 1); renderScreen(); };
+        plus.onclick = () => { cart[d.id] = (cart[d.id] || 0) + 1; renderScreen(); };
+        q.append(minus, out, plus);
+        row.appendChild(q);
+        screen.appendChild(row);
+      });
+      const t = document.createElement("div");
+      t.className = "total";
+      t.innerHTML = `<span>Total</span><span>${fmt(total())}</span>`;
+      screen.appendChild(t);
+      const send = document.createElement("button");
+      send.type = "button"; send.className = "btn solid wide";
+      send.textContent = count() ? "Enviar pedido a cocina" : "Agrega platos para pedir";
+      send.disabled = !count();
+      send.onclick = () => {
+        const items = MENU.filter(d => cart[d.id]).map(d => ({ name: d.name, qty: cart[d.id] }));
+        consumed += total();
+        tickets.unshift({ table: TABLE, kind: "pedido", items, done: false, time: now() });
+        MENU.forEach(d => cart[d.id] = 0);
+        renderTickets();
+        renderScreen();
+      };
+      screen.appendChild(send);
+      const row2 = document.createElement("div");
+      row2.className = "row";
+      const waiter = document.createElement("button");
+      waiter.type = "button"; waiter.className = "btn"; waiter.textContent = "Llamar al mesero";
+      waiter.onclick = () => { tickets.unshift({ table: TABLE, kind: "mesero", items: [], done: false, time: now() }); renderTickets(); };
+      const bill = document.createElement("button");
+      bill.type = "button"; bill.className = "btn"; bill.textContent = "Pedir la cuenta";
+      bill.onclick = () => { view = "bill"; tickets.unshift({ table: TABLE, kind: "cuenta", items: [], done: false, time: now() }); renderTickets(); renderScreen(); };
+      row2.append(waiter, bill);
+      screen.appendChild(row2);
+    }
+
+    if (view === "bill") {
+      const box = document.createElement("div");
+      box.className = "dish";
+      box.innerHTML = `<div style="width:100%"><b>Cuenta</b><span>Total a pagar: ${fmt(consumed + total())}</span></div>`;
+      screen.appendChild(box);
+      const p = document.createElement("p");
+      p.className = "thanks";
+      p.textContent = "¿Cómo fue tu experiencia? Puedes dejar tu reseña en Google, si quieres.";
+      screen.appendChild(p);
+      const stars = document.createElement("div");
+      stars.className = "stars-pick";
+      stars.setAttribute("role", "radiogroup");
+      stars.setAttribute("aria-label", "Calificación");
+      for (let i = 1; i <= 5; i++) {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = "★"; b.setAttribute("aria-label", i + " estrellas");
+        if (i <= rating) b.classList.add("on");
+        b.onclick = () => { rating = i; renderScreen(); };
+        stars.appendChild(b);
+      }
+      screen.appendChild(stars);
+      const go = document.createElement("a");
+      go.className = "btn solid wide";
+      go.href = GOOGLE_REVIEW_URL;
+      go.target = "_blank"; go.rel = "noopener";
+      go.textContent = "Dejar reseña en Google";
+      screen.appendChild(go);
+      const skip = document.createElement("button");
+      skip.type = "button"; skip.className = "btn wide"; skip.textContent = "Ahora no";
+      skip.onclick = () => { view = "menu"; rating = 0; consumed = 0; MENU.forEach(d => cart[d.id] = 0); renderScreen(); };
+      screen.appendChild(skip);
+    }
+  }
+
+  const now = () => new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+
+  function renderTickets() {
+    ticketsBox.innerHTML = "";
+    if (!tickets.length) {
+      const e = document.createElement("p");
+      e.className = "empty";
+      e.textContent = "Aún no hay pedidos. Prueba enviar uno desde el celular.";
+      ticketsBox.appendChild(e);
+      return;
+    }
+    tickets.forEach(t => {
+      const card = document.createElement("article");
+      card.className = "ticket";
+      const label = t.kind === "pedido" ? "Pedido" : t.kind === "mesero" ? "Llama al mesero" : "Pide la cuenta";
+      const alertCls = t.kind === "pedido" ? "" : "alert";
+      card.innerHTML = `<header><span class="tag">${t.table}</span><span class="small" style="font-size:13px;color:var(--muted)">${t.time}</span></header><div class="${alertCls}">${label}</div>`;
+      if (t.items.length) {
+        const ul = document.createElement("ul");
+        t.items.forEach(i => { const li = document.createElement("li"); li.textContent = `${i.qty} × ${i.name}`; ul.appendChild(li); });
+        card.appendChild(ul);
+      }
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn";
+      b.textContent = t.done ? "Listo" : "Marcar como listo";
+      b.disabled = t.done;
+      b.onclick = () => { t.done = true; renderTickets(); };
+      card.appendChild(b);
+      if (t.done) card.style.opacity = ".55";
+      ticketsBox.appendChild(card);
+    });
+  }
+
+  renderScreen();
+  renderTickets();
+})();
+</script>
+</body>
+</html>
