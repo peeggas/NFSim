@@ -192,6 +192,96 @@ section{padding-block:88px;scroll-margin-top:90px}
 .price-card ul{display:grid;gap:10px;font-size:16px}
 .price-card li{padding-left:24px;position:relative}
 .price-card li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;background:var(--accent)}
+.plan-tag{font-size:14px;font-weight:600;color:var(--accent)}
+.plan-for{color:var(--muted);font-size:16px;margin-top:-6px}
+.monthly{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.price-card.featured{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.price-card.featured .plan-for,.price-card.featured .price small,.price-card.featured .note{color:var(--primary-fg);opacity:.75}
+.price-card.featured .plan-tag{color:var(--primary-fg)}
+.price-card.featured li::before{background:var(--primary-fg)}
+.price-card.featured .btn.solid{background:var(--primary-fg);border-color:var(--primary-fg);color:var(--primary)}
+.price-card.featured .shimmer{--btn-bg:var(--primary-fg)}
+.price-card.featured .shimmer:hover{color:var(--primary)}
+.price-card .btn{margin-top:auto}
+.price-card:not(.featured) .shimmer{--btn-bg:var(--surface);color:var(--ink)}
+.price-card:not(.featured) .shimmer:hover{color:var(--ink)}
+/* Carrusel 360 de planes: anillo 3D que gira solo, con arrastre, flechas y puntos */
+.carousel{--cw:min(360px,78vw);margin-top:40px}
+.ring>.price-card{padding:24px;gap:12px;border-radius:1rem}
+.ring>.price-card h3{font-size:24px}
+.ring>.price-card .price{font-size:34px}
+.ring>.price-card .plan-for{font-size:15px;margin-top:-4px}
+.ring>.price-card .monthly{font-size:15px}
+.ring>.price-card ul{gap:6px;font-size:15px}
+.ring>.price-card .note{font-size:14px}
+.stage3d{position:relative;perspective:2200px;overflow:hidden;touch-action:pan-y;cursor:grab;height:640px;outline-offset:6px}
+.stage3d.grabbing{cursor:grabbing}
+.ring{position:absolute;left:50%;top:0;width:0;height:100%;transform-style:preserve-3d;will-change:transform}
+.ring>.price-card{position:absolute;top:0;left:0;width:var(--cw);margin-left:calc(var(--cw) / -2);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:opacity .3s}
+.car-ctrl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:20px}
+.car-btn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.car-btn:hover{border-color:var(--accent);color:var(--accent)}
+.dots{display:flex;gap:8px;align-items:center}
+.dots button{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .3s,background .3s}
+.dots button[aria-current="true"]{width:26px;background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.ring{transition:none}}
+
+/* Botón con degradado animado (port del componente gradient-button a CSS puro) */
+@property --pos-x{syntax:'<percentage>';initial-value:11.14%;inherits:false}
+@property --pos-y{syntax:'<percentage>';initial-value:140%;inherits:false}
+@property --spread-x{syntax:'<percentage>';initial-value:150%;inherits:false}
+@property --spread-y{syntax:'<percentage>';initial-value:180.06%;inherits:false}
+@property --color-1{syntax:'<color>';initial-value:#000;inherits:false}
+@property --color-2{syntax:'<color>';initial-value:#08012c;inherits:false}
+@property --color-3{syntax:'<color>';initial-value:#4e1e40;inherits:false}
+@property --color-4{syntax:'<color>';initial-value:#70464e;inherits:false}
+@property --color-5{syntax:'<color>';initial-value:#88394c;inherits:false}
+@property --border-angle{syntax:'<angle>';initial-value:20deg;inherits:true}
+@property --border-color-1{syntax:'<color>';initial-value:hsla(340,75%,60%,0.2);inherits:true}
+@property --border-color-2{syntax:'<color>';initial-value:hsla(340,75%,40%,0.75);inherits:true}
+@property --stop-1{syntax:'<percentage>';initial-value:37.35%;inherits:false}
+@property --stop-2{syntax:'<percentage>';initial-value:61.36%;inherits:false}
+@property --stop-3{syntax:'<percentage>';initial-value:78.42%;inherits:false}
+@property --stop-4{syntax:'<percentage>';initial-value:89.52%;inherits:false}
+@property --stop-5{syntax:'<percentage>';initial-value:100%;inherits:false}
+.gbtn{
+  position:relative;isolation:isolate;cursor:pointer;appearance:none;
+  border:0;border-radius:11px;min-width:132px;padding:16px 36px;
+  color:#fff;font-weight:700;font-size:16px;line-height:19px;
+  background:radial-gradient(var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),var(--color-1) var(--stop-1),var(--color-2) var(--stop-2),var(--color-3) var(--stop-3),var(--color-4) var(--stop-4),var(--color-5) var(--stop-5));
+  transition:--pos-x .5s,--pos-y .5s,--spread-x .5s,--spread-y .5s,--color-1 .5s,--color-2 .5s,--color-3 .5s,--color-4 .5s,--color-5 .5s,--border-angle .5s,--border-color-1 .5s,--border-color-2 .5s,--stop-1 .5s,--stop-2 .5s,--stop-3 .5s,--stop-4 .5s,--stop-5 .5s;
+}
+.gbtn::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(var(--border-angle),var(--border-color-1),var(--border-color-2));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+}
+.gbtn:hover{
+  --pos-x:0%;--pos-y:91.51%;--spread-x:120.24%;--spread-y:103.18%;
+  --color-1:#c96287;--color-2:#c66c64;--color-3:#cc7d23;--color-4:#37140a;--color-5:#000;
+  --border-angle:190deg;--border-color-1:hsla(340,78%,90%,0.1);--border-color-2:hsla(340,75%,90%,0.6);
+  --stop-1:0%;--stop-2:8.8%;--stop-3:21.44%;--stop-4:71.34%;--stop-5:85.76%;
+  background:radial-gradient(var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),var(--color-1) var(--stop-1),var(--color-2) var(--stop-2),var(--color-3) var(--stop-3),var(--color-4) var(--stop-4),var(--color-5) var(--stop-5));
+  color:#fff;
+}
+/* Variante clara para botones sobre fondo oscuro */
+.gbtn.light{
+  color:#1e1e1e;
+  --color-1:#ffffff;--color-2:#f4efe4;--color-3:#d8d2c4;--color-4:#9fd8c2;--color-5:#e6f4ee;
+  --border-color-1:hsla(0,0%,100%,0.6);--border-color-2:hsla(160,30%,40%,0.35);
+}
+.gbtn.light:hover{
+  color:#1e1e1e;
+  --pos-x:0%;--pos-y:91.51%;--spread-x:120.24%;--spread-y:103.18%;
+  --color-1:#e6f4ee;--color-2:#9fd8c2;--color-3:#3fa987;--color-4:#ffffff;--color-5:#f4efe4;
+  --border-angle:190deg;--border-color-1:hsla(0,0%,100%,0.8);--border-color-2:hsla(160,30%,40%,0.5);
+  --stop-1:0%;--stop-2:8.8%;--stop-3:21.44%;--stop-4:71.34%;--stop-5:85.76%;
+  background:radial-gradient(var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),var(--color-1) var(--stop-1),var(--color-2) var(--stop-2),var(--color-3) var(--stop-3),var(--color-4) var(--stop-4),var(--color-5) var(--stop-5));
+}
+@media (prefers-reduced-motion:reduce){.gbtn{transition:none}}
 .calc{border:1px solid var(--ink);border-radius:1.25rem;padding:32px;display:grid;gap:18px;background:var(--paper)}
 .calc label{font-weight:600;font-size:17px}
 .calc input[type=range]{width:100%;accent-color:var(--accent)}
@@ -235,7 +325,7 @@ footer{padding-block:44px 120px;color:var(--muted);font-size:14px;border-top:1px
   .stage{height:420px}
   .demo{grid-template-columns:1fr 1fr}
   .about{grid-template-columns:.9fr 1.1fr;align-items:start}
-  .pricing{grid-template-columns:minmax(0,560px);align-items:start}
+  .pricing{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
   .closing{grid-template-columns:1fr auto;align-items:end}
   .fab{bottom:16px}
 }
@@ -347,24 +437,88 @@ footer{padding-block:44px 120px;color:var(--muted);font-size:14px;border-top:1px
 
   <section id="precios" aria-labelledby="precios-title">
     <p class="eyebrow">Precios</p>
-    <h2 id="precios-title" style="margin-top:12px">Instalación y mensualidad por local.</h2>
-    <div class="pricing">
+    <h2 id="precios-title" style="margin-top:12px">Desde las reseñas hasta el pedido en mesa.</h2>
+    <div class="carousel" id="plans">
+      <div class="stage3d" id="stage3d" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Planes NFSim. Arrastra, usa las flechas o los puntos para cambiar de plan.">
+        <div class="ring" id="ring">
       <article class="price-card">
-        <h3>Plan por local</h3>
-        <div class="price">$10.000 <small>instalación por local, una vez</small></div>
-        <div class="price">$25.000 <small>por local al mes</small></div>
+        <p class="plan-tag">Producto de entrada</p>
+        <h3>NFSim Reviews</h3>
+        <p class="plan-for">Para restaurantes que quieren mejorar la facilidad para recibir opiniones de sus clientes.</p>
+        <div class="price">$79.990 <small>instalación única</small></div>
+        <p class="monthly">Mensualidad: $0 si solo es un enlace estático y el cliente administra sus activos.</p>
         <ul>
-          <li>Tarjeta o QR por mesa</li>
-          <li>Menú digital con tu carta</li>
-          <li>Pantalla de cocina por número de mesa</li>
-          <li>Llamado de mesero y pedido de cuenta</li>
-          <li>Invitación a reseña en Google al pagar</li>
+          <li>5 tarjetas NFC personalizadas</li>
+          <li>1 placa o adhesivo QR para mostrador</li>
+          <li>Enlace directo al perfil de Google Reviews</li>
+          <li>Diseño con logo y colores del local</li>
+          <li>Configuración y prueba en terreno</li>
+          <li>Mini guía para el personal</li>
         </ul>
-        <a class="btn solid wide shimmer" data-msg="Hola, quiero el plan por mesa de NFSim." target="_blank" rel="noopener">Pedir por WhatsApp</a>
+        <p class="note">Soporte o reposición, como servicio adicional.</p>
+        <a class="btn wide shimmer" data-msg="Hola, quiero el plan NFSim Reviews." target="_blank" rel="noopener">Pedir por WhatsApp</a>
       </article>
 
-      <p class="note">Precios en pesos chilenos (CLP). Un solo precio por local, sin importar la cantidad de mesas.</p>
+      <article class="price-card">
+        <h3>NFSim Menu</h3>
+        <p class="plan-for">Para restaurantes que quieren digitalizar su carta.</p>
+        <div class="price">$179.990 <small>instalación</small></div>
+        <p class="monthly">Mensualidad: $14.990</p>
+        <ul>
+          <li>Todo lo incluido en Reviews</li>
+          <li>Menú digital adaptable a celulares</li>
+          <li>Categorías, precios, fotos y descripciones</li>
+          <li>QR por mesa o zona</li>
+          <li>Botón de WhatsApp o contacto</li>
+          <li>Capacitación básica para actualizar el menú</li>
+        </ul>
+        <a class="btn wide shimmer" data-msg="Hola, quiero el plan NFSim Menu." target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      </article>
+
+      <article class="price-card featured">
+        <p class="plan-tag">Paquete principal</p>
+        <h3>NFSim Restaurant</h3>
+        <p class="plan-for">Para restaurantes que quieren recibir pedidos digitalmente.</p>
+        <div class="price">$399.990 <small>instalación</small></div>
+        <p class="monthly">Mensualidad: $29.990</p>
+        <ul>
+          <li>Todo lo incluido en Menu</li>
+          <li>Carrito y notas del pedido</li>
+          <li>Identificación de mesa</li>
+          <li>Panel de cocina en tiempo real</li>
+          <li>Solicitud de cuenta</li>
+          <li>Panel básico para garzón</li>
+          <li>Configuración de un local y una sucursal</li>
+        </ul>
+        <a class="btn wide gbtn light" data-msg="Hola, quiero el plan NFSim Restaurant." target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      </article>
+
+      <article class="price-card">
+        <p class="plan-tag">Mayor valor</p>
+        <h3>NFSim Pro</h3>
+        <p class="plan-for">Para restaurantes que quieren digitalizar más procesos y fidelizar clientes.</p>
+        <div class="price">$599.990 <small>instalación</small></div>
+        <p class="monthly">Mensualidad: $44.990</p>
+        <ul>
+          <li>Todo lo incluido en Restaurant</li>
+          <li>Registro de clientes</li>
+          <li>Programa de visitas y recompensas</li>
+          <li>Panel de contactos y exportación</li>
+          <li>Personalización visual avanzada</li>
+          <li>Reportes básicos de pedidos y actividad</li>
+          <li>Capacitación del equipo y acompañamiento inicial</li>
+        </ul>
+        <a class="btn wide gbtn" data-msg="Hola, quiero el plan NFSim Pro." target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      </article>
+        </div>
+      </div>
+      <div class="car-ctrl">
+        <button class="car-btn" id="prevPlan" type="button" aria-label="Plan anterior">←</button>
+        <div class="dots" id="dots"></div>
+        <button class="car-btn" id="nextPlan" type="button" aria-label="Plan siguiente">→</button>
+      </div>
     </div>
+    <p class="note">Precios en pesos chilenos (CLP), más IVA si corresponde.</p>
   </section>
 
   <section id="faq" aria-labelledby="faq-title">
@@ -522,6 +676,125 @@ const fmt = n => "$" + n.toLocaleString("es-CL");
   });
   paint();
   requestAnimationFrame(tick);
+})();
+
+// Carrusel 360 de planes.
+(function plansCarousel() {
+  const stage = document.getElementById("stage3d");
+  const ring = document.getElementById("ring");
+  const cards = [...ring.querySelectorAll(".price-card")];
+  const dotsBox = document.getElementById("dots");
+  const N = cards.length;
+  const STEP = 360 / N;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SPIN = reduce ? 0 : 0.12; // grados por frame, giro lento
+  let angle = 0, target = null, drag = null, hovered = false, pauseUntil = 0, moved = 0;
+
+  cards.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Ver " + c.querySelector("h3").textContent);
+    b.addEventListener("click", () => goToIndex(i));
+    dotsBox.appendChild(b);
+  });
+  const dots = [...dotsBox.children];
+
+  const norm180 = a => ((a + 180) % 360 + 360) % 360 - 180;
+  const frontIndex = () => ((Math.round(angle / STEP) % N) + N) % N;
+  const pause = (ms = 4000) => { pauseUntil = performance.now() + ms; };
+
+  function goToIndex(i) {
+    const d = norm180(i * STEP - angle);
+    target = angle + d;
+    pause();
+  }
+
+  function layout() {
+    const R = Math.round(cards[0].offsetWidth * 0.75);
+    cards.forEach((c, i) => {
+      c.style.height = "auto";
+      c.style.transform = `rotateY(${i * STEP}deg) translateZ(${R}px)`;
+    });
+    const H = Math.max(...cards.map(c => c.offsetHeight));
+    cards.forEach(c => { c.style.height = H + "px"; });
+    // La tarjeta de adelante se ve más grande por la perspectiva: reservamos ese alto.
+    const P = parseFloat(getComputedStyle(stage).perspective) || 2200;
+    const SH = Math.ceil(H * P / (P - R) + 32);
+    stage.style.height = SH + "px";
+    // Centra cada tarjeta verticalmente: la perspectiva escala desde el centro del escenario.
+    cards.forEach(c => { c.style.top = Math.round((SH - H) / 2) + "px"; });
+  }
+
+  function paint() {
+    ring.style.transform = `rotateY(${-angle}deg)`;
+    cards.forEach((c, i) => {
+      const w = norm180(i * STEP - angle) * Math.PI / 180;
+      c.style.opacity = (0.3 + 0.7 * (Math.cos(w) + 1) / 2).toFixed(3);
+    });
+    const f = frontIndex();
+    dots.forEach((d, i) => d.setAttribute("aria-current", i === f ? "true" : "false"));
+  }
+
+  function frame(now) {
+    if (drag) { /* el arrastre mueve el ángulo en pointermove */ }
+    else if (target !== null) {
+      const d = target - angle;
+      angle += d * 0.12;
+      if (Math.abs(d) < 0.15) { angle = target; target = null; }
+    } else if (!hovered && now > pauseUntil) {
+      angle += SPIN;
+    }
+    paint();
+    requestAnimationFrame(frame);
+  }
+
+  stage.addEventListener("pointerdown", e => {
+    drag = { x: e.clientX, startX: e.clientX };
+    moved = 0;
+    target = null;
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add("grabbing");
+    pause(1e9);
+  });
+  stage.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    drag.x = e.clientX;
+    moved += Math.abs(dx);
+    angle -= dx * 0.3;
+  });
+  const endDrag = e => {
+    if (!drag) return;
+    const wasTap = moved < 6;
+    const card = e.target.closest && e.target.closest(".price-card");
+    drag = null;
+    stage.classList.remove("grabbing");
+    if (wasTap && card && !e.target.closest("a")) {
+      goToIndex(cards.indexOf(card));
+    } else {
+      target = Math.round(angle / STEP) * STEP;
+    }
+    pause();
+  };
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("pointerenter", () => { hovered = true; });
+  stage.addEventListener("pointerleave", () => { hovered = false; pause(2000); });
+  stage.addEventListener("focusin", () => { hovered = true; });
+  stage.addEventListener("focusout", () => { hovered = false; pause(2000); });
+
+  stage.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); goToIndex(frontIndex() + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goToIndex(frontIndex() - 1); }
+  });
+  document.getElementById("prevPlan").addEventListener("click", () => goToIndex(frontIndex() - 1));
+  document.getElementById("nextPlan").addEventListener("click", () => goToIndex(frontIndex() + 1));
+
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(layout, 120); });
+  layout();
+  paint();
+  requestAnimationFrame(frame);
 })();
 
 // Demo: cliente (celular) y cocina. Estado en memoria.
