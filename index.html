@@ -206,7 +206,7 @@ section{padding-block:88px;scroll-margin-top:90px}
 .price-card:not(.featured) .shimmer{--btn-bg:var(--surface);color:var(--ink)}
 .price-card:not(.featured) .shimmer:hover{color:var(--ink)}
 /* Carrusel 360 de planes: anillo 3D que gira solo, con arrastre, flechas y puntos */
-.carousel{--cw:min(360px,78vw);margin-top:40px}
+.carousel{--cw:min(360px,calc(100vw - 150px));margin-top:40px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px}
 .ring>.price-card{padding:24px;gap:12px;border-radius:1rem}
 .ring>.price-card h3{font-size:24px}
 .ring>.price-card .price{font-size:34px}
@@ -214,14 +214,13 @@ section{padding-block:88px;scroll-margin-top:90px}
 .ring>.price-card .monthly{font-size:15px}
 .ring>.price-card ul{gap:6px;font-size:15px}
 .ring>.price-card .note{font-size:14px}
-.stage3d{position:relative;perspective:2200px;overflow:hidden;touch-action:pan-y;cursor:grab;height:640px;outline-offset:6px}
+.stage3d{min-width:0;position:relative;perspective:2200px;overflow:hidden;touch-action:pan-y;cursor:grab;height:640px;outline-offset:6px}
 .stage3d.grabbing{cursor:grabbing}
 .ring{position:absolute;left:50%;top:0;width:0;height:100%;transform-style:preserve-3d;will-change:transform}
 .ring>.price-card{position:absolute;top:0;left:0;width:var(--cw);margin-left:calc(var(--cw) / -2);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:opacity .3s}
-.car-ctrl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:20px}
 .car-btn{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .car-btn:hover{border-color:var(--accent);color:var(--accent)}
-.dots{display:flex;gap:8px;align-items:center}
+.dots{display:flex;gap:8px;align-items:center;grid-column:1 / -1;justify-self:center;margin-top:20px}
 .dots button{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:var(--line);cursor:pointer;transition:width .3s,background .3s}
 .dots button[aria-current="true"]{width:26px;background:var(--accent)}
 @media (prefers-reduced-motion:reduce){.ring{transition:none}}
@@ -348,16 +347,16 @@ footer{padding-block:44px 120px;color:var(--muted);font-size:14px;border-top:1px
 <div class="wrap">
   <header class="top">
     <div class="mark">NF<i>Sim</i></div>
-    <a class="btn small solid" href="#demo">Probar la demo</a>
+    <a class="btn small solid" href="demo.html" target="_blank" rel="noopener">Probar la demo</a>
   </header>
 
   <section class="hero" aria-labelledby="hero-title" style="padding-top:24px">
     <div>
       <p class="eyebrow">Menú digital por mesa, con suscripción mensual</p>
-      <h1 id="hero-title" style="margin-top:16px">Cada mesa pide desde su celular.</h1>
+      <h1 id="hero-title" style="margin-top:16px">Digitaliza tu restaurant a y para tiempo.</h1>
       <p class="lead">Tus clientes piden, llaman al mesero y pagan la cuenta desde la misma mesa. La cocina ve cada pedido por número de mesa.</p>
       <div class="actions">
-        <a class="btn solid" href="#demo">Probar la demo</a>
+        <a class="btn solid" href="demo.html" target="_blank" rel="noopener">Probar la demo</a>
         <a class="btn" data-msg="Hola, quiero información sobre el menú digital por mesa de NFSim." target="_blank" rel="noopener">Escribir por WhatsApp</a>
       </div>
       <ul class="proof">
@@ -394,20 +393,8 @@ footer{padding-block:44px 120px;color:var(--muted);font-size:14px;border-top:1px
   <section id="demo" aria-labelledby="demo-title">
     <p class="eyebrow">Demo</p>
     <h2 id="demo-title" style="margin-top:12px">Así lo vive tu cliente y tu cocina.</h2>
-    <p class="lead">Prueba el flujo: agrega platos, llama al mesero, pide la cuenta y mira cómo llega a la cocina.</p>
-
-    <div class="demo">
-      <div class="phone" aria-label="Vista del cliente en su celular">
-        <div class="screen" id="screen"></div>
-      </div>
-      <div class="kitchen" aria-live="polite">
-        <div>
-          <h3>Pantalla de cocina</h3>
-          <p class="small" style="color:var(--muted);font-size:14px;margin-top:4px">Pedidos y avisos por número de mesa.</p>
-        </div>
-        <div id="tickets" style="display:grid;gap:12px"></div>
-      </div>
-    </div>
+    <p class="lead">Pruébala en una pestaña aparte: agrega platos, llama al mesero, pide la cuenta y mira cómo llega a la cocina.</p>
+    <div class="actions"><a class="btn solid" href="demo.html" target="_blank" rel="noopener">Abrir la demo en otra pestaña</a></div>
   </section>
 
   <section id="como" aria-labelledby="como-title">
@@ -439,6 +426,7 @@ footer{padding-block:44px 120px;color:var(--muted);font-size:14px;border-top:1px
     <p class="eyebrow">Precios</p>
     <h2 id="precios-title" style="margin-top:12px">Desde las reseñas hasta el pedido en mesa.</h2>
     <div class="carousel" id="plans">
+      <button class="car-btn" id="prevPlan" type="button" aria-label="Plan anterior">←</button>
       <div class="stage3d" id="stage3d" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Planes NFSim. Arrastra, usa las flechas o los puntos para cambiar de plan.">
         <div class="ring" id="ring">
       <article class="price-card">
@@ -512,11 +500,8 @@ footer{padding-block:44px 120px;color:var(--muted);font-size:14px;border-top:1px
       </article>
         </div>
       </div>
-      <div class="car-ctrl">
-        <button class="car-btn" id="prevPlan" type="button" aria-label="Plan anterior">←</button>
-        <div class="dots" id="dots"></div>
-        <button class="car-btn" id="nextPlan" type="button" aria-label="Plan siguiente">→</button>
-      </div>
+      <button class="car-btn" id="nextPlan" type="button" aria-label="Plan siguiente">→</button>
+      <div class="dots" id="dots"></div>
     </div>
     <p class="note">Precios en pesos chilenos (CLP), más IVA si corresponde.</p>
   </section>
@@ -797,147 +782,6 @@ const fmt = n => "$" + n.toLocaleString("es-CL");
   requestAnimationFrame(frame);
 })();
 
-// Demo: cliente (celular) y cocina. Estado en memoria.
-(function demo() {
-  const MENU = [
-    { id: "empanada", name: "Empanada de pino", price: 3500 },
-    { id: "churrasco", name: "Churrasco italiano", price: 8900 },
-    { id: "cafe", name: "Café americano", price: 2200 },
-    { id: "torta", name: "Torta de la casa", price: 3900 }
-  ];
-  const TABLE = "Mesa 7";
-  const cart = {};
-  let view = "menu";
-  let rating = 0;
-  let consumed = 0; // total de pedidos ya enviados a cocina en esta mesa
-  const tickets = [];
-  const screen = document.getElementById("screen");
-  const ticketsBox = document.getElementById("tickets");
-
-  const total = () => MENU.reduce((s, d) => s + (cart[d.id] || 0) * d.price, 0);
-  const count = () => Object.values(cart).reduce((s, n) => s + n, 0);
-
-  function renderScreen() {
-    screen.innerHTML = "";
-    const head = document.createElement("header");
-    head.innerHTML = `<div><div class="table-name">${TABLE}</div><div class="small">Carta digital</div></div><span class="small">NFSim</span>`;
-    screen.appendChild(head);
-
-    if (view === "menu") {
-      MENU.forEach(d => {
-        const row = document.createElement("div");
-        row.className = "dish";
-        row.innerHTML = `<div><b>${d.name}</b><span>${fmt(d.price)}</span></div>`;
-        const q = document.createElement("div");
-        q.className = "qty";
-        const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", "Quitar " + d.name);
-        const out = document.createElement("output"); out.textContent = cart[d.id] || 0;
-        const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", "Agregar " + d.name);
-        minus.onclick = () => { cart[d.id] = Math.max(0, (cart[d.id] || 0) - 1); renderScreen(); };
-        plus.onclick = () => { cart[d.id] = (cart[d.id] || 0) + 1; renderScreen(); };
-        q.append(minus, out, plus);
-        row.appendChild(q);
-        screen.appendChild(row);
-      });
-      const t = document.createElement("div");
-      t.className = "total";
-      t.innerHTML = `<span>Total</span><span>${fmt(total())}</span>`;
-      screen.appendChild(t);
-      const send = document.createElement("button");
-      send.type = "button"; send.className = "btn solid wide";
-      send.textContent = count() ? "Enviar pedido a cocina" : "Agrega platos para pedir";
-      send.disabled = !count();
-      send.onclick = () => {
-        const items = MENU.filter(d => cart[d.id]).map(d => ({ name: d.name, qty: cart[d.id] }));
-        consumed += total();
-        tickets.unshift({ table: TABLE, kind: "pedido", items, done: false, time: now() });
-        MENU.forEach(d => cart[d.id] = 0);
-        renderTickets();
-        renderScreen();
-      };
-      screen.appendChild(send);
-      const row2 = document.createElement("div");
-      row2.className = "row";
-      const waiter = document.createElement("button");
-      waiter.type = "button"; waiter.className = "btn"; waiter.textContent = "Llamar al mesero";
-      waiter.onclick = () => { tickets.unshift({ table: TABLE, kind: "mesero", items: [], done: false, time: now() }); renderTickets(); };
-      const bill = document.createElement("button");
-      bill.type = "button"; bill.className = "btn"; bill.textContent = "Pedir la cuenta";
-      bill.onclick = () => { view = "bill"; tickets.unshift({ table: TABLE, kind: "cuenta", items: [], done: false, time: now() }); renderTickets(); renderScreen(); };
-      row2.append(waiter, bill);
-      screen.appendChild(row2);
-    }
-
-    if (view === "bill") {
-      const box = document.createElement("div");
-      box.className = "dish";
-      box.innerHTML = `<div style="width:100%"><b>Cuenta</b><span>Total a pagar: ${fmt(consumed + total())}</span></div>`;
-      screen.appendChild(box);
-      const p = document.createElement("p");
-      p.className = "thanks";
-      p.textContent = "¿Cómo fue tu experiencia? Puedes dejar tu reseña en Google, si quieres.";
-      screen.appendChild(p);
-      const stars = document.createElement("div");
-      stars.className = "stars-pick";
-      stars.setAttribute("role", "radiogroup");
-      stars.setAttribute("aria-label", "Calificación");
-      for (let i = 1; i <= 5; i++) {
-        const b = document.createElement("button");
-        b.type = "button"; b.textContent = "★"; b.setAttribute("aria-label", i + " estrellas");
-        if (i <= rating) b.classList.add("on");
-        b.onclick = () => { rating = i; renderScreen(); };
-        stars.appendChild(b);
-      }
-      screen.appendChild(stars);
-      const go = document.createElement("a");
-      go.className = "btn solid wide";
-      go.href = GOOGLE_REVIEW_URL;
-      go.target = "_blank"; go.rel = "noopener";
-      go.textContent = "Dejar reseña en Google";
-      screen.appendChild(go);
-      const skip = document.createElement("button");
-      skip.type = "button"; skip.className = "btn wide"; skip.textContent = "Ahora no";
-      skip.onclick = () => { view = "menu"; rating = 0; consumed = 0; MENU.forEach(d => cart[d.id] = 0); renderScreen(); };
-      screen.appendChild(skip);
-    }
-  }
-
-  const now = () => new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
-
-  function renderTickets() {
-    ticketsBox.innerHTML = "";
-    if (!tickets.length) {
-      const e = document.createElement("p");
-      e.className = "empty";
-      e.textContent = "Aún no hay pedidos. Prueba enviar uno desde el celular.";
-      ticketsBox.appendChild(e);
-      return;
-    }
-    tickets.forEach(t => {
-      const card = document.createElement("article");
-      card.className = "ticket";
-      const label = t.kind === "pedido" ? "Pedido" : t.kind === "mesero" ? "Llama al mesero" : "Pide la cuenta";
-      const alertCls = t.kind === "pedido" ? "" : "alert";
-      card.innerHTML = `<header><span class="tag">${t.table}</span><span class="small" style="font-size:13px;color:var(--muted)">${t.time}</span></header><div class="${alertCls}">${label}</div>`;
-      if (t.items.length) {
-        const ul = document.createElement("ul");
-        t.items.forEach(i => { const li = document.createElement("li"); li.textContent = `${i.qty} × ${i.name}`; ul.appendChild(li); });
-        card.appendChild(ul);
-      }
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "btn";
-      b.textContent = t.done ? "Listo" : "Marcar como listo";
-      b.disabled = t.done;
-      b.onclick = () => { t.done = true; renderTickets(); };
-      card.appendChild(b);
-      if (t.done) card.style.opacity = ".55";
-      ticketsBox.appendChild(card);
-    });
-  }
-
-  renderScreen();
-  renderTickets();
-})();
 </script>
 </body>
 </html>
